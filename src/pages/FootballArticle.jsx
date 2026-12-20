@@ -189,9 +189,6 @@ function DenmarkView({ meta, onBack }) {
         <div className="top-rule-note">
           <h3>结论：不是诅咒，是结构</h3>
           <p>{DENMARK_DATA.conclusion}</p>
-          <div style={{ marginTop: 12, fontSize: 12, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
-            SOURCES: {DENMARK_DATA.sources.join(' · ')}
-          </div>
         </div>
       </div>
     </>
@@ -286,9 +283,6 @@ function GermanyView({ meta, onBack }) {
         <div className="top-rule-note">
           <h3>结语：体系与彩票</h3>
           <p>{GERMANY_DATA.conclusion}</p>
-          <div style={{ marginTop: 12, fontSize: 12, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
-            SOURCES: {GERMANY_DATA.sources.join(' · ')}
-          </div>
         </div>
       </div>
     </>
@@ -602,16 +596,6 @@ function FossilsView({ meta, onBack }) {
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div className="top-rule-note">
-          <h3>复盘口径与数据来源</h3>
-          <p>
-            本页在保留 2026-05-01 赛前五档预测评级的基础上，逐一对照 2026 美加墨世界杯 48 队 1,248 人正式大名单（已按同名国家校验，排除了哥伦比亚同名球员路易斯·苏亚雷斯）完成核验；并已剔除原稿中未入选 2014 世界杯的克拉马里奇与默尼耶。
-          </p>
-          <div style={{ marginTop: 10, fontSize: 12, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
-            SOURCES: {FOSSILS_DATA.sources.join(' · ')}
-          </div>
         </div>
       </div>
     </>
