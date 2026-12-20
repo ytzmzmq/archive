@@ -48,8 +48,8 @@ export default function App() {
               navigate('/')
             }}
           >
-            <span>S04LEIVIL</span>
-            <span className="masthead-brand-sub">ARCHIVE</span>
+            <span>经纬录</span>
+            <span className="masthead-brand-sub">S04LEIVIL · ARCHIVE</span>
           </a>
 
           <nav className="masthead-nav" aria-label="主导航">
@@ -95,8 +95,8 @@ export default function App() {
 
       <footer className="colophon-footer">
         <div className="wrap colophon-footer-inner">
-          <span>S04LEIVIL · ytzmzmq.github.io</span>
-          <span>Editorial Multi-Theme Archive</span>
+          <span>经纬录 · 边角料档案馆 · ytzmzmq.github.io/archive</span>
+          <span>S04LEIVIL</span>
         </div>
       </footer>
     </div>

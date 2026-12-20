@@ -1,5 +1,6 @@
-# S04LEIVIL · 个人数据档案站（GitHub Pages）
+# 经纬录 · 边角料档案馆（S04LEIVIL）
 
+线上地址：`https://ytzmzmq.github.io/archive/`  
 项目路径：`D:\s04leivil-site`
 
 多主题静态网站，按栏目采用完全不同的视觉风格：

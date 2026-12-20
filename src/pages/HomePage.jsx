@@ -71,14 +71,24 @@ export default function HomePage({ onNavigate }) {
       <section className="hub-lead-grid">
         <div>
           <div className="eyebrow">
-            <span>NO. 01 — PERSONAL ARCHIVE</span>
+            <span>NO. 01 — MARGINALIA ARCHIVE</span>
             <span>/</span>
-            <span>YTZMZMQ.GITHUB.IO</span>
+            <span>YTZMZMQ.GITHUB.IO/ARCHIVE</span>
           </div>
           <h1 className="display-h1">
-            数据盘点、周度简报
-            <br />
-            与围棋理论笔记
+            经纬录
+            <span
+              style={{
+                display: 'block',
+                fontSize: 'clamp(19px, 2.2vw, 25px)',
+                fontWeight: 500,
+                color: 'var(--muted)',
+                marginTop: 8,
+                letterSpacing: '0.04em',
+              }}
+            >
+              —— 边角料档案馆
+            </span>
           </h1>
           <p className="hub-signature">「断弦尚可续雅音，盛宴终会落沉寂。」</p>
         </div>
