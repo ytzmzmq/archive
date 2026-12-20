@@ -185,11 +185,6 @@ function DenmarkView({ meta, onBack }) {
             </div>
           ))}
         </div>
-
-        <div className="top-rule-note">
-          <h3>结论：不是诅咒，是结构</h3>
-          <p>{DENMARK_DATA.conclusion}</p>
-        </div>
       </div>
     </>
   )
@@ -278,11 +273,6 @@ function GermanyView({ meta, onBack }) {
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div className="top-rule-note">
-          <h3>结语：体系与彩票</h3>
-          <p>{GERMANY_DATA.conclusion}</p>
         </div>
       </div>
     </>

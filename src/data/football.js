@@ -131,7 +131,7 @@ export const DENMARK_DATA = {
     { name: 'Victor Kristiansen', club: '莱斯特城', league: '英冠 → 英甲', pos: '左后卫', caps: 18, goals: 0, debut: '2023.06.19', status: '永久转会（2025-26在队）', major: 'Euro2024', core: false },
     { name: 'Daniel Iversen', club: '莱斯特城', league: '英超 → 英冠（24-25）', pos: '门将', caps: 0, goals: 0, debut: '未出场（入选8次）', status: '替补门将（2024-25赛季）', major: '无', core: false },
     { name: 'Mads Hermansen', club: '西汉姆联', league: '英超 → 英冠', pos: '门将', caps: 3, goals: 0, debut: '2026.03.26', status: '永久（2025夏自莱斯特转会，连续两年降级）', major: '无', core: false },
-    { name: 'Jacob Bruun Larsen', club: '伯恩利', league: '英超 → 英冠', pos: '左边锋', caps: 8, goals: 1, debut: '2019.03.21', status: '永久转会', major: '无确认', core: false },
+    { name: 'Jacob Bruun Larsen', club: '伯恩利', league: '英超 → 英冠', pos: '左边锋', caps: 8, goals: 1, debut: '2019.03.21', status: '永久转会', major: '无', core: false },
     { name: 'Victor Nelsson', club: '维罗纳', league: '意甲 → 意乙', pos: '中后卫', caps: 18, goals: 0, debut: '2020.11.11', status: '从加拉塔萨雷租借', major: 'WC2022, Euro2024', core: false },
     { name: 'Lasse Nielsen', club: '瓦埃勒', league: '丹麦超 → 丹甲', pos: '后卫', caps: 1, goals: 0, debut: '2012.08.15', status: '永久转会（2016-19多次入选）', major: '无', core: false },
     { name: 'Andrew Hjulsager', club: '瓦埃勒', league: '丹麦超 → 丹甲', pos: '中场', caps: 0, goals: 0, debut: '未出场（2017入选1次）', status: '永久转会', major: 'U21欧锦赛', core: false },
