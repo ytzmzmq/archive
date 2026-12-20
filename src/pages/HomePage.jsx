@@ -14,11 +14,6 @@ const GITHUB_REPOS = [
     url: 'https://github.com/ytzmzmq/goratings_history_data',
     desc: '按年份抓取 GoRatings 历史围棋棋手与 Elo 等级分数据的 Python 爬虫工具。',
   },
-  {
-    name: 'financial_analysis',
-    url: 'https://github.com/ytzmzmq/financial_analysis',
-    desc: '医药板块风险收益比监控器与量化追踪脚本。',
-  },
 ]
 
 export default function HomePage({ onNavigate }) {
