@@ -5,7 +5,7 @@ import WEEKLY_ISSUES from '../data/weekly.json'
 function renderInline(text) {
   const tokens = []
   let rest = text
-  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/
+  const pattern = /(\*\*[\s\S]+?\*\*|`[^`]+`|\*[^*\n]+\*)/
   let key = 0
 
   while (rest.length > 0) {
@@ -151,11 +151,27 @@ function MarkdownProse({ markdown }) {
         }
         if (b.type === 'ol' || b.type === 'ul') {
           const Tag = b.type
+          // Group nested indented bullets cleanly under their parent list item
+          const grouped = []
+          for (const it of b.items) {
+            if (it.indent >= 2 && grouped.length > 0) {
+              grouped[grouped.length - 1].children.push(it.text)
+            } else {
+              grouped.push({ text: it.text, children: [] })
+            }
+          }
           return (
             <Tag key={idx} className="md-list">
-              {b.items.map((it, ii) => (
-                <li key={ii} style={it.indent >= 2 ? { marginLeft: 18, listStyleType: 'circle' } : undefined}>
-                  {renderInline(it.text)}
+              {grouped.map((g, gi) => (
+                <li key={gi}>
+                  {renderInline(g.text)}
+                  {g.children.length > 0 && (
+                    <ul className="md-list" style={{ marginTop: 6, marginBottom: 4 }}>
+                      {g.children.map((ch, ci) => (
+                        <li key={ci}>{renderInline(ch)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </Tag>

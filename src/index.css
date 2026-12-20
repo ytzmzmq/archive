@@ -468,11 +468,13 @@ button {
 
 .repo-name {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  word-break: break-word;
   margin-bottom: 6px;
 }
 
