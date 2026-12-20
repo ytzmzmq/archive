@@ -296,12 +296,84 @@ function GermanyView({ meta, onBack }) {
 }
 
 /* ============================================================================
-   3. World Cup 2026 Fossils View
+   3. World Cup 2026 Fossils View (with Post-Tournament Audit & Calibration)
    ============================================================================ */
+function CalibrationChart({ data }) {
+  const W = 540
+  const H = 205
+  const pad = { top: 12, right: 92, bottom: 26, left: 54 }
+  const innerW = W - pad.left - pad.right
+  const rowH = (H - pad.top - pad.bottom) / data.length
+  const xOf = (pct) => pad.left + (pct / 100) * innerW
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="赛前预测概率分级与实际入选率校准图">
+      {[0, 25, 50, 75, 100].map((tick) => (
+        <g key={tick}>
+          <line
+            x1={xOf(tick)}
+            y1={pad.top}
+            x2={xOf(tick)}
+            y2={H - pad.bottom}
+            stroke="var(--hairline)"
+            strokeDasharray={tick === 0 ? undefined : '2 3'}
+          />
+          <text
+            x={xOf(tick)}
+            y={H - 8}
+            textAnchor="middle"
+            fontSize="10.5"
+            fill="var(--muted)"
+            fontFamily="var(--font-mono)"
+          >
+            {tick}%
+          </text>
+        </g>
+      ))}
+      {data.map((d, i) => {
+        const cy = pad.top + i * rowH + rowH / 2
+        const barH = 16
+        return (
+          <g key={d.tier}>
+            <text
+              x={pad.left - 10}
+              y={cy + 4}
+              textAnchor="end"
+              fontSize="12"
+              fontWeight="700"
+              fill="var(--ink)"
+            >
+              {d.tier}
+            </text>
+            <rect
+              x={pad.left}
+              y={cy - barH / 2}
+              width={Math.max(2, (d.rate / 100) * innerW)}
+              height={barH}
+              fill={d.rate >= 80 ? 'var(--accent)' : d.rate >= 50 ? '#004d9d' : '#71717a'}
+            />
+            <text
+              x={xOf(d.rate) + 8}
+              y={cy + 4}
+              fontSize="11.5"
+              fontWeight="700"
+              fill="var(--ink)"
+              fontFamily="var(--font-mono)"
+            >
+              {d.rate.toFixed(1)}% ({d.hit}/{d.total})
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 function FossilsView({ meta, onBack }) {
   const [conf, setConf] = useState('ALL')
   const [era, setEra] = useState('ALL')
   const [prob, setProb] = useState('ALL')
+  const [outcome, setOutcome] = useState('ALL')
   const [query, setQuery] = useState('')
 
   const filtered = useMemo(() => {
@@ -309,6 +381,9 @@ function FossilsView({ meta, onBack }) {
       if (conf !== 'ALL' && p.conf !== conf) return false
       if (era !== 'ALL' && !p.eras.includes(era)) return false
       if (prob !== 'ALL' && p.prob !== prob) return false
+      if (outcome === 'IN' && !p.selected2026) return false
+      if (outcome === 'OUT' && p.selected2026) return false
+      if (outcome === 'UPSET' && !p.upset) return false
       if (query.trim()) {
         const q = query.toLowerCase()
         return (
@@ -319,14 +394,78 @@ function FossilsView({ meta, onBack }) {
       }
       return true
     })
-  }, [conf, era, prob, query])
+  }, [conf, era, prob, outcome, query])
 
   return (
     <>
       <ArticleBand meta={meta} lead={FOSSILS_DATA.lead} kpis={FOSSILS_DATA.kpis} onBack={onBack} />
       <div className="wrap" style={{ paddingBottom: 64 }}>
         <div className="section-bar" style={{ marginTop: 36 }}>
-          <h3>2006 年世界杯“幸存者”高光榜（4人）</h3>
+          <h3>赛后跟踪总结：预测校准与六大洲实际入选率</h3>
+          <span className="section-bar-meta">POST-TOURNAMENT AUDIT · 1,248 OFFICIAL SQUAD PLAYERS</span>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: 36,
+            marginBottom: 28,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 10 }}>
+              五档赛前预测概率 vs. 实际入选率（严格单调递减）
+            </div>
+            <CalibrationChart data={FOSSILS_DATA.calibration} />
+          </div>
+
+          <div className="table-scroll" style={{ marginBottom: 0 }}>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>大洲联合会</th>
+                  <th className="num">追踪</th>
+                  <th className="num">实际入选</th>
+                  <th className="num">入选率</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FOSSILS_DATA.confSummary.map((c) => (
+                  <tr key={c.conf}>
+                    <td><strong>{c.conf}</strong></td>
+                    <td className="num">{c.total}</td>
+                    <td className="num"><strong>{c.hit}</strong></td>
+                    <td className="num">{((c.hit / c.total) * 100).toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 12 }}>
+          <h3>三大冷门复盘（仅 3 人偏离高/低预测区间）</h3>
+          <span className="section-bar-meta">UPSETS REVIEW</span>
+        </div>
+        <div className="open-grid" style={{ marginBottom: 36 }}>
+          {FOSSILS_DATA.upsets.map((u) => (
+            <div key={u.name} className="open-item">
+              <div className="open-item-head">
+                <span className="open-item-title">{u.name}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)', fontWeight: 700 }}>
+                  {u.pred}
+                </span>
+              </div>
+              <div className="open-item-meta">{u.country} · {u.type}</div>
+              <p className="open-item-body">{u.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="section-bar">
+          <h3>2006 年世界杯“幸存者”高光榜（4/4 全员入选）</h3>
           <span className="section-bar-meta">2006 SURVIVORS</span>
         </div>
         <div className="table-scroll">
@@ -339,8 +478,8 @@ function FossilsView({ meta, onBack }) {
                 <th className="num">2010</th>
                 <th className="num">2014</th>
                 <th className="num">年龄</th>
-                <th>当前俱乐部</th>
-                <th>2026 概率</th>
+                <th>赛前俱乐部</th>
+                <th>2026 实际结果</th>
                 <th>备注</th>
               </tr>
             </thead>
@@ -355,9 +494,8 @@ function FossilsView({ meta, onBack }) {
                   <td className="num">{s.age}</td>
                   <td>{s.club}</td>
                   <td>
-                    <span className="status-label">
-                      <span className={`status-dot ${probDotClass(s.prob)}`} />
-                      {s.prob}
+                    <span className="status-label" style={{ color: '#15803d' }}>
+                      <span className="status-dot dot-high" />已入选
                     </span>
                   </td>
                   <td style={{ fontSize: 12.5, color: 'var(--muted)' }}>{s.note}</td>
@@ -368,7 +506,7 @@ function FossilsView({ meta, onBack }) {
         </div>
 
         <div className="section-bar" style={{ marginTop: 36 }}>
-          <h3>六大洲全员检索表（当前 {filtered.length} 人）</h3>
+          <h3>六大洲全员预测与实际结果对照表（当前 {filtered.length} 人）</h3>
           <span className="section-bar-meta">ALL CONFEDERATIONS</span>
         </div>
 
@@ -386,6 +524,16 @@ function FossilsView({ meta, onBack }) {
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
             <div className="tab-group">
+              {[
+                { id: 'ALL', label: '全部结果' },
+                { id: 'IN', label: '实际入选 (39)' },
+                { id: 'OUT', label: '最终落选 (14)' },
+                { id: 'UPSET', label: '预测冷门 (3)' },
+              ].map((o) => (
+                <button key={o.id} className={`tab-btn ${outcome === o.id ? 'active' : ''}`} onClick={() => setOutcome(o.id)}>
+                  {o.label}
+                </button>
+              ))}
               {['ALL', '2006', '2010', '2014'].map((e) => (
                 <button key={e} className={`tab-btn ${era === e ? 'active' : ''}`} onClick={() => setEra(e)}>
                   {e === 'ALL' ? '全部届别' : `${e} 届`}
@@ -417,8 +565,9 @@ function FossilsView({ meta, onBack }) {
                 <th>国家队</th>
                 <th>参加届别</th>
                 <th className="num">年龄</th>
-                <th>当前俱乐部</th>
-                <th>2026 概率</th>
+                <th>赛前俱乐部</th>
+                <th>赛前预测</th>
+                <th>2026 实际结果</th>
               </tr>
             </thead>
             <tbody>
@@ -426,6 +575,11 @@ function FossilsView({ meta, onBack }) {
                 <tr key={`${p.name}-${p.country}`}>
                   <td>
                     <strong>{p.name}</strong>
+                    {p.upset && (
+                      <span style={{ marginLeft: 8, fontFamily: 'var(--font-mono)', fontSize: 11, color: '#b91c1c' }}>
+                        [冷门]
+                      </span>
+                    )}
                   </td>
                   <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.conf}</td>
                   <td>{p.country}</td>
@@ -438,6 +592,12 @@ function FossilsView({ meta, onBack }) {
                       {p.prob}
                     </span>
                   </td>
+                  <td>
+                    <span className="status-label" style={{ color: p.selected2026 ? '#15803d' : 'var(--muted)' }}>
+                      <span className={`status-dot ${p.selected2026 ? 'dot-high' : 'dot-neutral'}`} />
+                      {p.selected2026 ? '已入选' : '未入选'}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -445,9 +605,9 @@ function FossilsView({ meta, onBack }) {
         </div>
 
         <div className="top-rule-note">
-          <h3>数据口径与勘误说明</h3>
+          <h3>复盘口径与数据来源</h3>
           <p>
-            本表已依据作者评论区勘误完成校对，直接剔除了原稿中实际未入选 2014 世界杯大名单的克拉马里奇与默尼耶，当前共收录六大洲 23 支球队的 53 位符合条件老将。
+            本页在保留 2026-05-01 赛前五档预测评级的基础上，逐一对照 2026 美加墨世界杯 48 队 1,248 人正式大名单（已按同名国家校验，排除了哥伦比亚同名球员路易斯·苏亚雷斯）完成核验；并已剔除原稿中未入选 2014 世界杯的克拉马里奇与默尼耶。
           </p>
           <div style={{ marginTop: 10, fontSize: 12, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
             SOURCES: {FOSSILS_DATA.sources.join(' · ')}
