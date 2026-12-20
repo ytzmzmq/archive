@@ -101,10 +101,6 @@ export default function HomePage({ onNavigate }) {
             <span>围棋理论与译注</span>
             <strong>{WEIQI_ARTICLES.length} 篇</strong>
           </div>
-          <div className="hub-colophon-row">
-            <span>视觉体系</span>
-            <strong>三栏目独立编排</strong>
-          </div>
         </aside>
       </section>
 
