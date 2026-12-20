@@ -4,8 +4,20 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = path.resolve(__dirname, '..')
-const SOURCE_DIR = process.env.WEEKLY_SOURCE_DIR || 'D:\\GmailDigest\\summaries\\weekly'
 const OUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'weekly.json')
+
+function loadSourceDir() {
+  if (process.env.WEEKLY_SOURCE_DIR) return process.env.WEEKLY_SOURCE_DIR
+  const envLocal = path.join(PROJECT_ROOT, '.env.local')
+  if (fs.existsSync(envLocal)) {
+    const content = fs.readFileSync(envLocal, 'utf8')
+    const match = content.match(/^WEEKLY_SOURCE_DIR=(.+)$/m)
+    if (match) return match[1].trim().replace(/^["']|["']$/g, '')
+  }
+  return ''
+}
+
+const SOURCE_DIR = loadSourceDir()
 
 function extractMeta(folderName, markdown) {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n')
@@ -64,8 +76,8 @@ function extractMeta(folderName, markdown) {
 }
 
 function main() {
-  if (!fs.existsSync(SOURCE_DIR)) {
-    console.log(`[sync-weekly] Source directory not found (${SOURCE_DIR}). Keeping existing weekly.json.`)
+  if (!SOURCE_DIR || !fs.existsSync(SOURCE_DIR)) {
+    console.log('[sync-weekly] WEEKLY_SOURCE_DIR not configured or unavailable. Keeping existing weekly.json.')
     return
   }
 

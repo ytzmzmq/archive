@@ -225,7 +225,7 @@ export default function WeeklyPage() {
         </div>
         <h1 className="display-h1">周度简报与跨周跟踪</h1>
         <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>
-          自动同步自本地 <code className="md-code">D:\GmailDigest\summaries\weekly</code>，以纸面研究简报排印呈现每周的科研主线、财经宏观与跨周跟踪清单。
+          聚合每周科研前沿、财经宏观主线与跨周持续跟踪清单，以纸面研究简报排印归档。
         </p>
       </section>
 

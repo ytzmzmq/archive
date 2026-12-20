@@ -603,7 +603,7 @@ function AsiaEuropeView({ meta, onBack }) {
         <div className="top-rule-note">
           <h3>后续数据扩展位</h3>
           <p>
-            原知乎文章中该篇以 3 张彩色电子表格截图展示明细。后续把本地 Excel 明细导入后，本页可直接升级为完整的逐人三线交互表。
+            原知乎文章中该篇以 3 张彩色电子表格截图展示明细，后续将补充升级为完整的逐人三线交互表。
           </p>
         </div>
       </div>

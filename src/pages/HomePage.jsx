@@ -132,7 +132,7 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-theme-label">ARCHIVAL MONOGRAPH · 暖纸研究简报</div>
             <h2 className="channel-title">周报汇总</h2>
             <p className="channel-desc">
-              自动同步本地科研与财经周度摘要，以冷静舒展的纸面排印呈现年度前沿进展、全球宏观主线与跨周跟踪清单。
+              聚合科研前沿与财经宏观周度摘要，以冷静舒展的纸面排印呈现年度前沿进展、全球宏观主线与跨周跟踪清单。
             </p>
           </div>
           <div className="channel-action">
