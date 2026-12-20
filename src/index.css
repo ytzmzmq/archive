@@ -1,0 +1,1064 @@
+/* ==========================================================================
+   S04LEIVIL Editorial Design System
+   Built strictly on local html-to-editable-pptx/references/design_tokens.md:
+   - Zero border-left colored callouts (use 2px top rules + hairline grids)
+   - Zero card-in-card clutter or generic drop shadows
+   - Zero ad-hoc pastel badge soup or tacky gradients
+   - Dual-font pairing: Display/KPIs ("Noto Serif SC", Cambria, serif)
+     + Body/Tables ("Noto Sans SC", "Microsoft YaHei", sans-serif)
+   - 4 distinct, museum/broadsheet-grade editorial themes
+   ========================================================================== */
+
+:root {
+  --font-display: "Noto Serif SC", Cambria, "Songti SC", serif;
+  --font-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Default: Hub (Swiss Broadsheet Editorial) */
+  --bg: #f5f6f4;
+  --bg-dark: #111519;
+  --surface: #eaece8;
+  --ink: #14191f;
+  --muted: #525b66;
+  --ink-inv: #f3f5f2;
+  --muted-inv: #9ea8b4;
+  --hairline: #d0d5d1;
+  --hairline-inv: rgba(243, 245, 242, 0.16);
+  --accent: #b83324;
+  --accent-inv: #e55b4b;
+  --nav-bg: rgba(245, 246, 244, 0.94);
+  --nav-ink: #14191f;
+  --nav-hairline: #d0d5d1;
+}
+
+/* Theme 1: Football Dossiers (Dark Athletic Broadsheet + Crisp Data Canvas) */
+[data-theme="football"] {
+  --bg: #f4f5f4;
+  --bg-dark: #111519;
+  --surface: #e8ecea;
+  --ink: #111519;
+  --muted: #4b5560;
+  --ink-inv: #f3f5f2;
+  --muted-inv: #9ca7b2;
+  --hairline: #cfd5d2;
+  --hairline-inv: rgba(243, 245, 242, 0.16);
+  --accent: #14532d;
+  --accent-inv: #4ade80;
+  --schalke: #004d9d;
+  --nav-bg: rgba(17, 21, 25, 0.96);
+  --nav-ink: #f3f5f2;
+  --nav-hairline: rgba(243, 245, 242, 0.14);
+}
+
+/* Theme 2: Weekly Digest (Archival Research Monograph) */
+[data-theme="weekly"] {
+  --bg: #f8f5ef;
+  --bg-dark: #1e1a16;
+  --surface: #efeae0;
+  --ink: #1d1915;
+  --muted: #62584c;
+  --ink-inv: #f8f5ef;
+  --muted-inv: #b6aa9c;
+  --hairline: #ddd5c7;
+  --hairline-inv: rgba(248, 245, 239, 0.16);
+  --accent: #9a3412;
+  --accent-inv: #ea580c;
+  --nav-bg: rgba(248, 245, 239, 0.94);
+  --nav-ink: #1d1915;
+  --nav-hairline: #ddd5c7;
+}
+
+/* Theme 3: Weiqi Notes (Xuan Paper & Sumi Ink Monograph) */
+[data-theme="weiqi"] {
+  --bg: #f3eee4;
+  --bg-dark: #191714;
+  --surface: #e8e0d1;
+  --ink: #191714;
+  --muted: #5c554b;
+  --ink-inv: #f3eee4;
+  --muted-inv: #aba191;
+  --hairline: #d4c9b6;
+  --hairline-inv: rgba(243, 238, 228, 0.16);
+  --accent: #8c6239;
+  --accent-inv: #d4a76a;
+  --nav-bg: rgba(25, 23, 20, 0.96);
+  --nav-ink: #f3eee4;
+  --nav-hairline: rgba(243, 238, 228, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.wrap-narrow {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ==========================================================================
+   MASTHEAD NAVIGATION
+   ========================================================================== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  border-bottom: 1px solid var(--nav-hairline);
+  backdrop-filter: blur(10px);
+}
+
+.masthead-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.masthead-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.masthead-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.56;
+  font-weight: 500;
+}
+
+.masthead-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  padding: 18px 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.65;
+  position: relative;
+  transition: opacity 0.16s ease;
+}
+
+.nav-item:hover {
+  opacity: 1;
+}
+
+.nav-item.active {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.nav-item.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+[data-theme="football"] .nav-item.active::after,
+[data-theme="weiqi"] .nav-item.active::after {
+  background: var(--accent-inv);
+}
+
+/* ==========================================================================
+   COMMON EDITORIAL TYPOGRAPHY & HAIRLINE PRIMITIVES
+   ========================================================================== */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow-inv {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-inv);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.display-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 14px 0 18px;
+}
+
+.section-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  margin-bottom: 24px;
+}
+
+.section-bar h2,
+.section-bar h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.section-bar-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   HUB (HOME BROADSHEET)
+   ========================================================================== */
+.hub-lead-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 48px;
+  padding: 56px 0 44px;
+  border-bottom: 1px solid var(--hairline);
+  align-items: end;
+}
+
+.hub-signature {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.hub-colophon {
+  border-top: 2px solid var(--accent);
+  padding-top: 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.hub-colophon-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hub-colophon-row:last-child {
+  border-bottom: none;
+}
+
+.hub-colophon-row strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 3-Column Editorial Channel Strip (Zero card-in-card, hairline separated) */
+.channels-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 52px;
+}
+
+.channel-col {
+  padding: 36px 28px 34px 0;
+  border-right: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  text-align: left;
+  color: var(--ink);
+  transition: background-color 0.2s ease;
+}
+
+.channel-col:nth-child(2) {
+  padding-left: 28px;
+}
+
+.channel-col:last-child {
+  padding-left: 28px;
+  padding-right: 0;
+  border-right: none;
+}
+
+.channel-col:hover .channel-title {
+  color: var(--accent);
+}
+
+.channel-rule {
+  height: 3px;
+  width: 44px;
+  margin-bottom: 18px;
+}
+
+.channel-num {
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--hairline);
+  margin-bottom: 14px;
+  font-variant-numeric: lining-nums;
+}
+
+.channel-theme-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.channel-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  transition: color 0.16s ease;
+}
+
+.channel-desc {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 24px;
+  line-height: 1.7;
+}
+
+.channel-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Broadsheet Index Table/List */
+.index-list {
+  margin-bottom: 56px;
+}
+
+.index-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 120px;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline);
+  align-items: baseline;
+  cursor: pointer;
+  transition: padding-left 0.16s ease;
+}
+
+.index-row:hover {
+  padding-left: 8px;
+}
+
+.index-row:hover .index-row-title {
+  color: var(--accent);
+}
+
+.index-row-cat {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.index-row-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  transition: color 0.16s ease;
+}
+
+.index-row-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.index-row-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.repo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-bottom: 64px;
+}
+
+.repo-item {
+  border-top: 1px solid var(--hairline);
+  padding-top: 14px;
+  display: block;
+}
+
+.repo-item:hover .repo-name {
+  color: var(--accent);
+}
+
+.repo-name {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.repo-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ==========================================================================
+   FOOTBALL DOSSIERS (DARK BROADSHEET HEADER + THREE-LINE DATA TABLES)
+   ========================================================================== */
+.dark-band {
+  background: var(--bg-dark);
+  color: var(--ink-inv);
+  padding: 48px 0 44px;
+  border-bottom: 3px solid var(--accent);
+}
+
+.dark-band--schalke {
+  background: #0d1b2a;
+  border-bottom-color: #004d9d;
+}
+
+.dark-band-lead {
+  max-width: 780px;
+  font-size: 15.5px;
+  color: var(--muted-inv);
+  margin: 0;
+  line-height: 1.75;
+}
+
+/* Hairline KPI Strip (Zero card boxes) */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 32px;
+  border-top: 1px solid var(--hairline-inv);
+  border-bottom: 1px solid var(--hairline-inv);
+}
+
+.kpi-cell {
+  padding: 18px 20px 18px 0;
+  border-right: 1px solid var(--hairline-inv);
+}
+
+.kpi-cell:not(:first-child) {
+  padding-left: 20px;
+}
+
+.kpi-cell:last-child {
+  border-right: none;
+}
+
+.kpi-num {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-inv);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.kpi-lbl {
+  font-size: 12px;
+  color: var(--muted-inv);
+  margin-top: 5px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted-inv);
+  background: none;
+  border: none;
+  padding: 0 0 18px;
+}
+
+.back-link:hover {
+  color: var(--ink-inv);
+}
+
+/* Editorial Dossier Catalog List */
+.dossier-catalog {
+  padding: 40px 0 64px;
+}
+
+.catalog-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 220px;
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--hairline);
+  cursor: pointer;
+  align-items: start;
+}
+
+.catalog-row:first-child {
+  border-top: 2px solid var(--ink);
+}
+
+.catalog-row:hover .catalog-title {
+  color: var(--accent);
+}
+
+.catalog-idx {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--hairline);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+.catalog-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.catalog-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 1.3;
+  transition: color 0.16s ease;
+}
+
+.catalog-summary {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  max-width: 680px;
+}
+
+.catalog-side {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.catalog-metrics {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+/* Clean Toolbar (Zero box clutter, hairline separated) */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0 16px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 20px;
+}
+
+.tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.search-box {
+  position: relative;
+  min-width: 220px;
+}
+
+.search-box input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  padding: 6px 4px 6px 24px;
+  font-size: 13.5px;
+  color: var(--ink);
+  outline: none;
+}
+
+.search-box input:focus {
+  border-bottom-color: var(--ink);
+}
+
+.search-box svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+/* Publication-Grade Three-Line Academic/Financial Table */
+.table-scroll {
+  overflow-x: auto;
+  margin-bottom: 32px;
+}
+
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.editorial-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink);
+  white-space: nowrap;
+}
+
+.editorial-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+.editorial-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.editorial-table tbody tr:hover {
+  background: var(--surface);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Minimal Editorial Status Markers (No pastel pill soup) */
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-high { background: #15803d; }
+.dot-mid-high { background: #004d9d; }
+.dot-mid { background: #b45309; }
+.dot-low { background: #b91c1c; }
+.dot-neutral { background: #71717a; }
+.dot-errata { background: #be185d; }
+
+/* Open Hairline Grid for Clubs / Players (Zero card-in-card) */
+.open-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 28px 32px;
+  margin: 20px 0 36px;
+}
+
+.open-item {
+  border-top: 1px solid var(--hairline);
+  padding-top: 14px;
+}
+
+.open-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.open-item-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.open-item-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.open-item-body {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Editorial Top-Rule Note (Strictly replaces border-left callout!) */
+.top-rule-note {
+  border-top: 2px solid var(--accent);
+  background: var(--surface);
+  padding: 20px 24px;
+  margin: 28px 0;
+}
+
+.top-rule-note h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.top-rule-note p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   WEEKLY DIGEST (ARCHIVAL RESEARCH MONOGRAPH)
+   ========================================================================== */
+.monograph-header {
+  padding: 48px 0 32px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.monograph-issue {
+  padding: 36px 0 48px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.monograph-issue-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.monograph-issue h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 0 0 14px;
+  line-height: 1.28;
+}
+
+.md-prose {
+  font-size: 15px;
+  line-height: 1.84;
+  color: var(--ink);
+}
+
+.md-h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 32px 0 14px;
+  padding-top: 14px;
+  border-top: 2px solid var(--accent);
+  color: var(--ink);
+}
+
+.md-h2:first-child {
+  margin-top: 0;
+}
+
+.md-h3 {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  margin: 20px 0 8px;
+  color: var(--ink);
+}
+
+.md-p {
+  margin: 0 0 12px;
+}
+
+/* Zero border-left callout: subtle hairline top+bottom archival note */
+.md-quote {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.md-list {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.md-list li {
+  margin-bottom: 8px;
+}
+
+.md-code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface);
+  padding: 1px 6px;
+}
+
+/* ==========================================================================
+   WEIQI NOTES (XUAN PAPER & SUMI INK MONOGRAPH)
+   ========================================================================== */
+.weiqi-band {
+  background: var(--bg-dark);
+  color: var(--ink-inv);
+  padding: 48px 0 42px;
+  border-bottom: 3px solid var(--accent);
+  position: relative;
+}
+
+.weiqi-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(212, 167, 106, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 167, 106, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+.weiqi-grid {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 48px;
+  padding: 40px 0 64px;
+  align-items: start;
+}
+
+.weiqi-entry {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.weiqi-entry:first-of-type {
+  border-top: 2px solid var(--ink);
+}
+
+.weiqi-entry h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 8px 0 10px;
+}
+
+.weiqi-glossary {
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+  position: sticky;
+  top: 78px;
+}
+
+.weiqi-glossary h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.glossary-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.glossary-row:last-child {
+  border-bottom: none;
+}
+
+.stone-black,
+.stone-white {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.stone-black {
+  background: #191714;
+}
+
+.stone-white {
+  background: #ffffff;
+  border: 1.5px solid #44403c;
+}
+
+/* Footer */
+.colophon-footer {
+  border-top: 1px solid var(--hairline);
+  padding: 26px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.colophon-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .hub-lead-grid,
+  .channels-strip,
+  .repo-strip,
+  .weiqi-grid,
+  .catalog-row,
+  .index-row {
+    grid-template-columns: 1fr;
+  }
+
+  .channel-col {
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+    padding: 28px 0 !important;
+  }
+
+  .catalog-side,
+  .index-row-date {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .kpi-cell {
+    border-right: none;
+    padding-left: 0 !important;
+    border-bottom: 1px solid var(--hairline-inv);
+  }
+}
+
+@media (max-width: 640px) {
+  .masthead-inner {
+    height: auto;
+    padding: 12px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .masthead-nav {
+    gap: 16px;
+  }
+  .nav-item {
+    padding: 6px 0;
+  }
+}

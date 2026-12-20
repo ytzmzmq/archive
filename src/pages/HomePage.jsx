@@ -1,0 +1,199 @@
+import { ArrowRight, ExternalLink } from 'lucide-react'
+import { FOOTBALL_ARTICLES } from '../data/football'
+import { WEIQI_ARTICLES } from '../data/weiqi'
+import WEEKLY_ISSUES from '../data/weekly.json'
+
+const GITHUB_REPOS = [
+  {
+    name: 'WorldCup_Player_Club_Experience',
+    url: 'https://github.com/ytzmzmq/WorldCup_Player_Club_Experience',
+    desc: '2026 FIFA 世界杯 48 支参赛队、1,245 名球员俱乐部履历库（支持中英文检索）。',
+  },
+  {
+    name: 'goratings_history_data',
+    url: 'https://github.com/ytzmzmq/goratings_history_data',
+    desc: '按年份抓取 GoRatings 历史围棋棋手与 Elo 等级分数据的 Python 爬虫工具。',
+  },
+  {
+    name: 'financial_analysis',
+    url: 'https://github.com/ytzmzmq/financial_analysis',
+    desc: '医药板块风险收益比监控器与量化追踪脚本。',
+  },
+]
+
+export default function HomePage({ onNavigate }) {
+  const latestWeekly = WEEKLY_ISSUES[0]
+
+  const featured = [
+    ...(latestWeekly
+      ? [
+          {
+            cat: `周报 · ${latestWeekly.issueNo}`,
+            date: latestWeekly.date,
+            title: latestWeekly.title,
+            sub: latestWeekly.summary,
+            route: '/weekly',
+          },
+        ]
+      : []),
+    {
+      cat: '足球 · 降级样本',
+      date: FOOTBALL_ARTICLES[0].date,
+      title: FOOTBALL_ARTICLES[0].title,
+      sub: FOOTBALL_ARTICLES[0].summary,
+      route: '/football/denmark-relegation',
+    },
+    {
+      cat: '足球 · 48队盘点',
+      date: FOOTBALL_ARTICLES[2].date,
+      title: FOOTBALL_ARTICLES[2].title,
+      sub: FOOTBALL_ARTICLES[2].summary,
+      route: '/football/wc2026-fossils',
+    },
+    {
+      cat: '足球 · S04 专题',
+      date: FOOTBALL_ARTICLES[3].date,
+      title: FOOTBALL_ARTICLES[3].title,
+      sub: FOOTBALL_ARTICLES[3].summary,
+      route: '/football/schalke-wc2026',
+    },
+    {
+      cat: '围棋 · 死活常型',
+      date: WEIQI_ARTICLES[0].date,
+      title: WEIQI_ARTICLES[0].title,
+      sub: WEIQI_ARTICLES[0].excerpt,
+      route: '/weiqi',
+    },
+  ]
+
+  return (
+    <div className="wrap">
+      <section className="hub-lead-grid">
+        <div>
+          <div className="eyebrow">
+            <span>NO. 01 — PERSONAL ARCHIVE</span>
+            <span>/</span>
+            <span>YTZMZMQ.GITHUB.IO</span>
+          </div>
+          <h1 className="display-h1">
+            数据盘点、周度简报
+            <br />
+            与围棋理论笔记
+          </h1>
+          <p className="hub-signature">「断弦尚可续雅音，盛宴终会落沉寂。」</p>
+        </div>
+
+        <aside className="hub-colophon">
+          <div className="hub-colophon-row">
+            <span>足球结构化盘点</span>
+            <strong>{FOOTBALL_ARTICLES.length} 篇 / 110+ 球员</strong>
+          </div>
+          <div className="hub-colophon-row">
+            <span>科研与财经周报</span>
+            <strong>{WEEKLY_ISSUES.length} 期（持续同步）</strong>
+          </div>
+          <div className="hub-colophon-row">
+            <span>围棋理论与译注</span>
+            <strong>{WEIQI_ARTICLES.length} 篇</strong>
+          </div>
+          <div className="hub-colophon-row">
+            <span>视觉体系</span>
+            <strong>三栏目独立编排</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section className="channels-strip" aria-label="栏目导航">
+        <button className="channel-col" onClick={() => onNavigate('/football')}>
+          <div>
+            <div className="channel-rule" style={{ background: '#14532d' }} />
+            <div className="channel-num">01</div>
+            <div className="channel-theme-label">DARK BROADSHEET · 体育数据画报</div>
+            <h2 className="channel-title">足球数据档案</h2>
+            <p className="channel-desc">
+              源自《一些无聊的搜集》。深色记分牌头图配出版级三线数据表，支持按俱乐部、大洲、届别与入选概率多维检索。
+            </p>
+          </div>
+          <div className="channel-action">
+            <span>ENTER DOSSIERS</span>
+            <ArrowRight size={15} />
+          </div>
+        </button>
+
+        <button className="channel-col" onClick={() => onNavigate('/weekly')}>
+          <div>
+            <div className="channel-rule" style={{ background: '#9a3412' }} />
+            <div className="channel-num">02</div>
+            <div className="channel-theme-label">ARCHIVAL MONOGRAPH · 暖纸研究简报</div>
+            <h2 className="channel-title">周报汇总</h2>
+            <p className="channel-desc">
+              自动同步本地科研与财经周度摘要，以冷静舒展的纸面排印呈现年度前沿进展、全球宏观主线与跨周跟踪清单。
+            </p>
+          </div>
+          <div className="channel-action">
+            <span>READ DIGEST</span>
+            <ArrowRight size={15} />
+          </div>
+        </button>
+
+        <button className="channel-col" onClick={() => onNavigate('/weiqi')}>
+          <div>
+            <div className="channel-rule" style={{ background: '#8c6239' }} />
+            <div className="channel-num">03</div>
+            <div className="channel-theme-label">XUAN &amp; SUMI · 宣纸棋理典籍</div>
+            <h2 className="channel-title">瞎说围棋理论</h2>
+            <p className="channel-desc">
+              宣纸底色配细格线棋盘头图，系统收录《围棋热谱分析》四篇连载译注、死活常型「大猪嘴」及组合博弈术语表。
+            </p>
+          </div>
+          <div className="channel-action">
+            <span>OPEN NOTES</span>
+            <ArrowRight size={15} />
+          </div>
+        </button>
+      </section>
+
+      <section className="index-list">
+        <div className="section-bar">
+          <h2>近期收录索引</h2>
+          <span className="section-bar-meta">RECENT ARCHIVE ENTRIES</span>
+        </div>
+        {featured.map((item) => (
+          <div
+            key={item.title}
+            className="index-row"
+            onClick={() => onNavigate(item.route)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && onNavigate(item.route)}
+          >
+            <div className="index-row-cat">{item.cat}</div>
+            <div>
+              <div className="index-row-title">{item.title}</div>
+              <div className="index-row-sub">{item.sub}</div>
+            </div>
+            <div className="index-row-date">{item.date}</div>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <div className="section-bar">
+          <h2>关联开源数据仓库</h2>
+          <span className="section-bar-meta">GITHUB.COM/YTZMZMQ</span>
+        </div>
+        <div className="repo-strip">
+          {GITHUB_REPOS.map((repo) => (
+            <a key={repo.name} href={repo.url} target="_blank" rel="noreferrer" className="repo-item">
+              <div className="repo-name">
+                <span>{repo.name}</span>
+                <ExternalLink size={13} />
+              </div>
+              <p className="repo-desc">{repo.desc}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
