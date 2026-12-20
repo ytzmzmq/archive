@@ -302,12 +302,10 @@ function FossilsView({ meta, onBack }) {
   const [conf, setConf] = useState('ALL')
   const [era, setEra] = useState('ALL')
   const [prob, setProb] = useState('ALL')
-  const [hideErrata, setHideErrata] = useState(false)
   const [query, setQuery] = useState('')
 
   const filtered = useMemo(() => {
     return FOSSILS_DATA.players.filter((p) => {
-      if (hideErrata && p.errata) return false
       if (conf !== 'ALL' && p.conf !== conf) return false
       if (era !== 'ALL' && !p.eras.includes(era)) return false
       if (prob !== 'ALL' && p.prob !== prob) return false
@@ -321,7 +319,7 @@ function FossilsView({ meta, onBack }) {
       }
       return true
     })
-  }, [conf, era, prob, hideErrata, query])
+  }, [conf, era, prob, query])
 
   return (
     <>
@@ -398,9 +396,6 @@ function FossilsView({ meta, onBack }) {
                   {pr === 'ALL' ? '全部概率' : pr}
                 </button>
               ))}
-              <button className={`tab-btn ${hideErrata ? 'active' : ''}`} onClick={() => setHideErrata(!hideErrata)}>
-                {hideErrata ? '已隐藏勘误' : '隐藏评论区勘误'}
-              </button>
             </div>
             <div className="search-box">
               <Search size={14} />
@@ -431,11 +426,6 @@ function FossilsView({ meta, onBack }) {
                 <tr key={`${p.name}-${p.country}`}>
                   <td>
                     <strong>{p.name}</strong>
-                    {p.errata && (
-                      <span className="status-label" style={{ marginLeft: 10, color: '#be185d' }} title={p.errata}>
-                        <span className="status-dot dot-errata" />勘误
-                      </span>
-                    )}
                   </td>
                   <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.conf}</td>
                   <td>{p.country}</td>
@@ -457,7 +447,7 @@ function FossilsView({ meta, onBack }) {
         <div className="top-rule-note">
           <h3>数据口径与勘误说明</h3>
           <p>
-            本表依据知乎原稿及作者评论区勘误整理：原稿共列 57 人次，其中克拉马里奇与默尼耶实际未入选 2014 世界杯大名单，已在表中标出「勘误」并支持一键过滤。
+            本表已依据作者评论区勘误完成校对，直接剔除了原稿中实际未入选 2014 世界杯大名单的克拉马里奇与默尼耶，当前共收录六大洲 23 支球队的 53 位符合条件老将。
           </p>
           <div style={{ marginTop: 10, fontSize: 12, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
             SOURCES: {FOSSILS_DATA.sources.join(' · ')}

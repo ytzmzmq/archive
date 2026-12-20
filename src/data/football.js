@@ -34,8 +34,8 @@ export const FOOTBALL_ARTICLES = [
     themeVariant: 'pitch',
     zhihuUrl: 'https://zhuanlan.zhihu.com/p/2033621837842736994',
     summary:
-      '覆盖首届 48 队世界杯六大洲联合会，筛选曾入选 2006/2010/2014 世界杯大名单且仍有机会出战 2026 的 57 人次老将（含 4 位 2006 幸存者与作者勘误标记）。',
-    metrics: ['48 支参赛队', '4 位 2006 幸存者', '六大洲 22 队', '55 位有效老将'],
+      '覆盖首届 48 队世界杯六大洲联合会，筛选曾入选 2006/2010/2014 世界杯大名单且仍有机会出战 2026 的 53 位老将（含 4 位 2006 幸存者，已剔除勘误条目）。',
+    metrics: ['48 支参赛队', '4 位 2006 幸存者', '六大洲 23 队', '53 位老将'],
   },
   {
     id: 'schalke-wc2026',
@@ -69,7 +69,7 @@ export const FOOTBALL_ARTICLES = [
 export const DENMARK_DATA = {
   lead: '2026 年春夏之交，丹麦足球经历双线受挫：国家队在世预赛附加赛决赛点球 1-3 负于捷克无缘美加墨世界杯；俱乐部层面，2025-26 赛季全欧共有 14 名丹麦现役/近期国脚效力于 7 支降级球队，横跨 5 个联赛层级，合计代表丹麦成年队出场 415 次、打进 79 球。',
   kpis: [
-    { value: '14', label: '涉及丹麦国脚（人）' },
+    { value: '14', label: '2025-26 降级队国脚（含前季15人）' },
     { value: '7', label: '涉及降级俱乐部（支）' },
     { value: '5', label: '跨越联赛层级' },
     { value: '415', label: '合计成年队出场' },
@@ -86,8 +86,8 @@ export const DENMARK_DATA = {
     {
       name: '莱斯特城',
       league: '英冠 → 英甲（两连降）',
-      count: 4,
-      note: '跨两个降级赛季共涉及 4 人；受 King Power 免税店危机、累计亏损 2.01 亿镑被扣 6 分与“六年六帅”管理失序拖累。',
+      count: '2+2',
+      note: '2025-26 赛季在队 2 人（维斯特高、克里斯蒂安森）；2024-25 赛季英超降级时另含 2 名门将（赫尔曼森次年转投西汉姆、艾弗森 0 出场），跨两季共涉及 4 人。',
     },
     {
       name: '西汉姆联',
@@ -187,12 +187,12 @@ export const GERMANY_DATA = {
 // 3. 2026 世界杯“活化石”
 // ============================================================================
 export const FOSSILS_DATA = {
-  lead: '基于 Transfermarkt、FIFA、ESPN、Goal.com 与福克斯体育数据（截至 2026-05-01），从史上首届 48 队世界杯中筛选出曾入选 2006/2010/2014 世界杯大名单、且仍有机会出战 2026 的“活化石”老将，横跨六大洲 22 支球队。',
+  lead: '基于 Transfermarkt、FIFA、ESPN、Goal.com 与福克斯体育数据（截至 2026-05-01），从史上首届 48 队世界杯中筛选出曾入选 2006/2010/2014 世界杯大名单、且仍有机会出战 2026 的 53 位“活化石”老将，横跨六大洲 23 支球队（已剔除原稿评论区勘误的 2 人）。',
   kpis: [
     { value: '48', label: '2026 参赛球队总数' },
     { value: '4', label: '2006 世界杯幸存者' },
-    { value: '22', label: '含活化石老将球队' },
-    { value: '55', label: '有效老将（含2处勘误）' },
+    { value: '23', label: '含活化石老将球队' },
+    { value: '53', label: '收录老将总数' },
   ],
   survivors2006: [
     { name: '克里斯蒂亚诺·罗纳尔多', country: '🇵🇹 葡萄牙', y2006: true, y2010: true, y2014: true, age: 41, club: '利雅得胜利 (沙特)', prob: '极高', note: '队长；续约至 2027；世预赛 5 场 5 球' },
@@ -214,7 +214,6 @@ export const FOSSILS_DATA = {
     { name: '克里斯蒂亚诺·罗纳尔多', conf: 'UEFA', country: '🇵🇹 葡萄牙', eras: ['2006', '2010', '2014'], age: 41, club: '利雅得胜利', prob: '极高' },
     { name: '卢卡·莫德里奇', conf: 'UEFA', country: '🇭🇷 克罗地亚', eras: ['2006', '2014'], age: 40, club: 'AC米兰', prob: '极高' },
     { name: '伊万·佩里西奇', conf: 'UEFA', country: '🇭🇷 克罗地亚', eras: ['2014'], age: 37, club: 'PSV埃因霍温', prob: '高' },
-    { name: '安德雷·克拉马里奇', conf: 'UEFA', country: '🇭🇷 克罗地亚', eras: ['2014'], age: 34, club: '霍芬海姆', prob: '高', errata: '作者评论区勘误：实际未参加2014世界杯' },
     { name: '马特奥·科瓦契奇', conf: 'UEFA', country: '🇭🇷 克罗地亚', eras: ['2014'], age: 32, club: '曼城', prob: '中' },
     { name: '马蒂亚斯·金特尔', conf: 'UEFA', country: '🇩🇪 德国', eras: ['2014'], age: 32, club: '弗赖堡', prob: '极低' },
     { name: '孟菲斯·德佩', conf: 'UEFA', country: '🇳🇱 荷兰', eras: ['2014'], age: 32, club: '科林蒂安', prob: '极高' },
@@ -222,7 +221,6 @@ export const FOSSILS_DATA = {
     { name: '乔尔吉尼奥·维纳尔杜姆', conf: 'UEFA', country: '🇳🇱 荷兰', eras: ['2014'], age: 35, club: '达曼协作', prob: '极低' },
     { name: '阿克塞尔·维特塞尔', conf: 'UEFA', country: '🇧🇪 比利时', eras: ['2014'], age: 37, club: '赫罗纳', prob: '中' },
     { name: '凯文·德布劳内', conf: 'UEFA', country: '🇧🇪 比利时', eras: ['2014'], age: 34, club: '那不勒斯', prob: '极高' },
-    { name: '托马斯·默尼耶', conf: 'UEFA', country: '🇧🇪 比利时', eras: ['2014'], age: 34, club: '里尔', prob: '中', errata: '作者评论区勘误：实际未参加2014世界杯' },
     { name: '蒂博·库尔图瓦', conf: 'UEFA', country: '🇧🇪 比利时', eras: ['2014'], age: 34, club: '皇家马德里', prob: '高' },
     { name: '罗梅卢·卢卡库', conf: 'UEFA', country: '🇧🇪 比利时', eras: ['2014'], age: 32, club: '那不勒斯', prob: '高' },
     { name: '乔丹·亨德森', conf: 'UEFA', country: '🏴 英格兰', eras: ['2014'], age: 35, club: '布伦特福德', prob: '高' },
