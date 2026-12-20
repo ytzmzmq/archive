@@ -22,8 +22,8 @@ export const FOOTBALL_ARTICLES = [
     themeVariant: 'pitch',
     zhihuUrl: 'https://zhuanlan.zhihu.com/p/2045980890174591968',
     summary:
-      '以 2026 年韦德拉奥果火线递补为引，梳理 2010–2026 五届世界杯德国队 15 位「空降奇兵」，按极限救火、联赛妖人、拔苗助长三类拆解其战术逻辑与命运分化。',
-    metrics: ['5 届世界杯', '15 位奇兵', '最高 65.5x 倍数', '3 大原型'],
+      '以 2026 年韦德拉奥果火线递补为引，梳理 2010–2026 五届世界杯德国队 15 位「空降奇兵」，按极限救火、联赛妖人、拔苗助长三类加格策特别篇拆解其战术逻辑与命运分化。',
+    metrics: ['5 届世界杯', '15 位奇兵', '最高 65.5x 倍数', '3+1 分类'],
   },
   {
     id: 'wc2026-fossils',
@@ -153,13 +153,14 @@ export const GERMANY_DATA = {
     { value: '5 届', label: '2010–2026 覆盖届数' },
     { value: '15 人', label: '空降奇兵样本总量' },
     { value: '65.5x', label: '最高出场倍增（穆勒）' },
-    { value: '3 类', label: '命运原型分类' },
+    { value: '3+1', label: '三大原型 + 格策特别篇' },
   ],
   archetypes: [
     { id: 'all', label: '全部 15 人' },
     { id: 'firefighter', label: '第一类：极限救火的幸运儿' },
     { id: 'breakout', label: '第二类：惊鸿一瞥的联赛妖人' },
     { id: 'lottery', label: '第三类：拔苗助长的彩票' },
+    { id: 'special', label: '特别篇：不是「奇兵」的奇兵' },
   ],
   players: [
     { name: '托马斯·穆勒', year: 2010, preCaps: 2, finalCaps: 131, mult: 65.5, multLabel: '65.5x', outcome: '队史第三射手', tier: 'high', archetype: 'breakout', summary: '20 岁德甲 13 球 10 助入选，南非 6 场首发 5 球 3 助包揽金靴与最佳新人，日后成队史第三射手。' },
@@ -174,7 +175,7 @@ export const GERMANY_DATA = {
     { name: '尤素法·穆科科', year: 2022, preCaps: 1, finalCaps: 2, mult: 2.0, multLabel: '2x', outcome: '拔苗助长', tier: 'low', archetype: 'lottery', summary: '17 岁零 355 天“更新换代形象工程”入选，对日本仅踢 1 分钟，随后在多特沦为替补并外租。' },
     { name: '汉斯-约尔格·布特', year: 2010, preCaps: 3, finalCaps: 4, mult: 1.3, multLabel: '1.3x', outcome: '36岁圆梦', tier: 'mid-high', archetype: 'firefighter', summary: '2003 年后阔别国家队 7 年，因阿德勒骨折、恩克离世而 36 岁入选三门并在季军战首发圆梦。' },
     { name: '格罗斯克罗伊茨', year: 2014, preCaps: 5, finalCaps: 6, mult: 1.2, multLabel: '1.2x', outcome: '零出场冠军', tier: 'neutral', archetype: 'breakout', summary: '多特万金油随队巴西夺冠但全程 0 分钟，后因转会文件延误与状态下滑淡出主流联赛。' },
-    { name: '马里奥·格策', year: 2022, preCaps: 63, finalCaps: 66, mult: 1.05, multLabel: '1.05x', outcome: '沧桑归人', tier: 'mid', archetype: 'lottery', summary: '严格非新人（前 63 场），因肌病沉沦后在 PSV 与法兰克福重启，时隔 5 年回归卡塔尔替补 36 分钟。' },
+    { name: '马里奥·格策', year: 2022, preCaps: 63, finalCaps: 66, mult: 1.05, multLabel: '1.05x', outcome: '时隔5年浪漫回归', tier: 'mid-high', archetype: 'special', summary: '严格来说不属于本文定义的「奇兵」（世界杯前已有 63 次出场和 17 粒进球），但自 2017 年 11 月起长达 5 年的断层，让他在 PSV 与法兰克福重启后于卡塔尔替补 36 分钟的回归成为最动人的叙事之一。' },
     { name: '贝拉-科查普', year: 2022, preCaps: 2, finalCaps: 2, mult: 1.0, multLabel: '1x', outcome: '旅游型国脚', tier: 'low', archetype: 'lottery', summary: '刚转会南安普顿的 20 岁中卫，卡塔尔全程 0 分钟且赛后随队降级、外租低迷，出场停在 2 次。' },
     { name: '阿桑·韦德拉奥果', year: 2026, preCaps: 1, finalCaps: 1, mult: 0, multLabel: '待续', outcome: '未来未知', tier: 'mid-high', archetype: 'firefighter', summary: '沙尔克青训出身、莱比锡 20 场 4 球 4 助复出，先落选 26 人名单后因卡尔肌肉撕裂两周内火线递补。' },
   ],
