@@ -91,7 +91,7 @@ export default function HomePage({ onNavigate }) {
         <aside className="hub-colophon">
           <div className="hub-colophon-row">
             <span>足球结构化盘点</span>
-            <strong>{FOOTBALL_ARTICLES.length} 篇 / 256 人次</strong>
+            <strong>{FOOTBALL_ARTICLES.length} 篇 / 278 人次</strong>
           </div>
           <div className="hub-colophon-row">
             <span>科研与财经周报</span>

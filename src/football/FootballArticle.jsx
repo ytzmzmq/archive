@@ -7,6 +7,7 @@ import {
   FOOTBALL_ARTICLES,
   FOSSILS_DATA,
   GERMANY_DATA,
+  LEICESTER_ENGLAND_DATA,
   LOWER_TIER_DATA,
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
@@ -35,6 +36,7 @@ export default function FootballArticle({ articleId, onBack }) {
       {articleId === 'germany-wildcards' && <GermanyView meta={meta} onBack={onBack} />}
       {articleId === 'wc2026-fossils' && <FossilsView meta={meta} onBack={onBack} />}
       {articleId === 'schalke-wc2026' && <SchalkeView meta={meta} onBack={onBack} />}
+      {articleId === 'leicester-england-streak' && <LeicesterEnglandView meta={meta} onBack={onBack} />}
       {articleId === 'lower-tier-internationals' && <LowerTierView meta={meta} onBack={onBack} />}
       {articleId === 'epl-england-internationals' && <EplEnglandView meta={meta} onBack={onBack} />}
       {articleId === 'asia-europe-1' && <AsiaEuropeView meta={meta} onBack={onBack} />}
@@ -1476,6 +1478,230 @@ function EplEnglandView({ meta, onBack }) {
                   <td style={{ color: c.capped === 0 ? 'var(--muted)' : 'var(--ink)' }}>{c.playersText}</td>
                   <td className="num">{c.capped}</td>
                   <td className="num"><strong>{c.totalLabel}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   9. Leicester City 20-Season Unbroken England Internationals Streak (2007-2027)
+   ============================================================================ */
+function LeicesterEnglandView({ meta, onBack }) {
+  const [leagueFilter, setLeagueFilter] = useState('全部')
+  const [onlySingle, setOnlySingle] = useState(false)
+  const [query, setQuery] = useState('')
+
+  const seasonBins = useMemo(
+    () =>
+      [...LEICESTER_ENGLAND_DATA.seasons]
+        .reverse()
+        .map((s) => ({
+          label: s.short,
+          value: s.cappedCount + s.uncappedCount,
+          color: s.isBreak
+            ? MORANDI.neutralGrey
+            : s.singleCore
+            ? MORANDI.terracotta
+            : MORANDI.slateBlue,
+        })),
+    []
+  )
+
+  const topSeasonPlayers = useMemo(
+    () =>
+      LEICESTER_ENGLAND_DATA.players
+        .slice(0, 12)
+        .map((p) => ({ label: p.name, value: p.seasonCount })),
+    []
+  )
+
+  const filteredSeasons = useMemo(() => {
+    return LEICESTER_ENGLAND_DATA.seasons.filter((s) => {
+      if (leagueFilter !== '全部' && s.league !== leagueFilter) return false
+      if (onlySingle && !s.singleCore) return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return (
+          s.season.toLowerCase().includes(q) ||
+          s.note.toLowerCase().includes(q) ||
+          s.entries.some((e) => e.name.toLowerCase().includes(q))
+        )
+      }
+      return true
+    })
+  }, [leagueFilter, onlySingle, query])
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={LEICESTER_ENGLAND_DATA.lead} kpis={LEICESTER_ENGLAND_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="top-rule-note">
+          <h3>判定规则与边界说明</h3>
+          <p>{LEICESTER_ENGLAND_DATA.rulesNote}</p>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 28 }}>
+          <h3>连续 20 季演变与球员分布</h3>
+          <span className="section-bar-meta">2006-07 BREAK → 2026-27 STREAK</span>
+        </div>
+        <SciChartSwitcher
+          tabs={[
+            {
+              id: 'timeline',
+              label: '20 季人数演变（含 06-07 中断季）',
+              meta: '红柱为单核续命季',
+              render: () => (
+                <SciVerticalHistogram
+                  bins={seasonBins}
+                  yLabel="符合条件人数"
+                  xLabel="赛季（2006-07 至 2026-27）"
+                  labelFontSize={10}
+                  height={285}
+                  ariaLabel="莱斯特城2006-07至2026-27赛季英格兰国脚人数演变图"
+                />
+              ),
+            },
+            {
+              id: 'longevity',
+              label: '球员符合条件季数排行（前 12 人）',
+              meta: 'n = 22 名独立球员',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={topSeasonPlayers}
+                  xLabel="符合条件的莱斯特赛季数"
+                  color={MORANDI.sageTeal}
+                  labelWidth={112}
+                  rowHeight={28}
+                  barHeight={15}
+                  ariaLabel="莱斯特城英格兰国脚符合条件季数排行"
+                />
+              ),
+            },
+          ]}
+        />
+
+        <div className="section-bar">
+          <h3>逐季全纪录（当前显示 {filteredSeasons.length} 季）</h3>
+          <span className="section-bar-meta">截至各赛季末累计：入选 / 出场</span>
+        </div>
+
+        <div className="toolbar">
+          <div className="tab-group">
+            {['全部', '英超', '英冠', '英甲'].map((lv) => (
+              <button
+                key={lv}
+                className={`tab-btn ${leagueFilter === lv && !onlySingle ? 'active' : ''}`}
+                onClick={() => {
+                  setLeagueFilter(lv)
+                  setOnlySingle(false)
+                }}
+              >
+                {lv}
+              </button>
+            ))}
+            <button
+              className={`tab-btn ${onlySingle ? 'active' : ''}`}
+              onClick={() => {
+                setLeagueFilter('全部')
+                setOnlySingle((v) => !v)
+              }}
+            >
+              仅看单核续命季 (4)
+            </button>
+          </div>
+          <div className="search-box">
+            <Search size={14} />
+            <input
+              placeholder="检索赛季 / 球员 / 备注..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>赛季</th>
+                <th>级别</th>
+                <th className="num">出场</th>
+                <th className="num">未登场</th>
+                <th>当季符合条件球员（截至当季末：入选/出场）</th>
+                <th>赛季备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSeasons.map((s) => (
+                <tr key={s.season}>
+                  <td style={{ fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
+                    <strong>{s.season}</strong>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{s.league}</td>
+                  <td className="num"><strong>{s.cappedCount}</strong></td>
+                  <td className="num" style={{ color: s.uncappedCount > 0 ? 'var(--ink)' : 'var(--muted)' }}>
+                    {s.uncappedCount}
+                  </td>
+                  <td style={{ lineHeight: 1.75 }}>
+                    {s.entries.length === 0 ? (
+                      <span style={{ color: 'var(--muted)' }}>无（纪录中断）</span>
+                    ) : (
+                      s.entries.map((e, idx) => (
+                        <span key={e.name}>
+                          {idx > 0 && '、'}
+                          <strong>{e.name}</strong>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>
+                            （入选{e.squad}/出场{e.caps}
+                            {e.uncapped ? '，入选未登场' : ''}
+                            {e.tag ? `，${e.tag}` : ''}）
+                          </span>
+                        </span>
+                      ))
+                    )}
+                  </td>
+                  <td style={{ fontSize: 12.5, color: 'var(--muted)', maxWidth: 260 }}>{s.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>22 名独立球员英格兰成年队履历总表</h3>
+          <span className="section-bar-meta">CAREER TOTALS · 22 PLAYERS</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球员</th>
+                <th>英文名</th>
+                <th>符合条件的莱斯特赛季</th>
+                <th className="num">季数</th>
+                <th className="num">首次入选</th>
+                <th className="num">首次出场</th>
+                <th className="num">生涯入选</th>
+                <th className="num">生涯出场</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LEICESTER_ENGLAND_DATA.players.map((p) => (
+                <tr key={p.en}>
+                  <td><strong>{p.name}</strong></td>
+                  <td style={{ color: 'var(--muted)', fontSize: 12.5 }}>{p.en}</td>
+                  <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.seasons}</td>
+                  <td className="num"><strong>{p.seasonCount}</strong></td>
+                  <td className="num">{p.firstSquad}</td>
+                  <td className="num" style={{ color: p.firstCap === '未登场' ? 'var(--muted)' : 'var(--ink)' }}>
+                    {p.firstCap}
+                  </td>
+                  <td className="num">{p.totalSquad}</td>
+                  <td className="num"><strong>{p.totalCaps}</strong></td>
                 </tr>
               ))}
             </tbody>

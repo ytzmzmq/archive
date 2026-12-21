@@ -385,6 +385,7 @@ export function SciVerticalHistogram({
   color = MORANDI.sageTeal,
   width = 960,
   height = 290,
+  labelFontSize = 12,
   ariaLabel,
 }) {
   const maxVal = Math.max(...bins.map((b) => b.value), 1)
@@ -457,9 +458,9 @@ export function SciVerticalHistogram({
               x={cx}
               y={pad.top + innerH + 20}
               textAnchor="middle"
-              fontSize="12"
+              fontSize={labelFontSize}
               fill={MORANDI.charcoal}
-              fontFamily="var(--font-sans)"
+              fontFamily={labelFontSize <= 10.5 ? 'var(--font-mono)' : 'var(--font-sans)'}
             >
               {stripLeadingFlags(b.label)}
             </text>
