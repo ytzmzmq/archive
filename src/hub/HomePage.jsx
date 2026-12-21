@@ -154,7 +154,7 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-theme-label">DARK BROADSHEET · 体育数据画报</div>
             <h2 className="channel-title">足球数据档案</h2>
             <p className="channel-desc">
-              源自《一些无聊的搜集》。深色记分牌头图配出版级三线数据表，支持按俱乐部、大洲、届别与入选概率多维检索。
+              源自《一些无聊的搜集》，包括但不限于收录围绕世界杯、洲际杯赛、欧洲主流与低级别联赛及国脚履历展开的跨赛季统计、名单盘点与数据整理。
             </p>
           </div>
           <div className="channel-action">
