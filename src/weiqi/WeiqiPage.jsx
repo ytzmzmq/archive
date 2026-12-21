@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from '../data/weiqi'
-import GoRatingsExplorer from '../components/GoRatingsExplorer'
+import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from './data/weiqi'
+import GoRatingsExplorer from './GoRatingsExplorer'
 
 export default function WeiqiPage() {
   const [tab, setTab] = useState('notes')

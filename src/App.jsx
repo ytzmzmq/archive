@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import HomePage from './pages/HomePage'
-import FootballIndex from './pages/FootballIndex'
-import FootballArticle from './pages/FootballArticle'
-import WeeklyPage from './pages/WeeklyPage'
-import WeiqiPage from './pages/WeiqiPage'
+import HomePage from './hub/HomePage'
+import FootballIndex from './football/FootballIndex'
+import FootballArticle from './football/FootballArticle'
+import WeeklyPage from './weekly/WeeklyPage'
+import WeiqiPage from './weiqi/WeiqiPage'
 
 function parseRoute() {
   const raw = window.location.hash.replace(/^#/, '') || '/'

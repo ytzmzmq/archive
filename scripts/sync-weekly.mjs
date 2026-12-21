@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = path.resolve(__dirname, '..')
-const OUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'weekly.json')
+const OUT_FILE = path.join(PROJECT_ROOT, 'src', 'weekly', 'data', 'weekly.json')
 
 function loadSourceDir() {
   if (process.env.WEEKLY_SOURCE_DIR) return process.env.WEEKLY_SOURCE_DIR
@@ -98,7 +98,7 @@ function main() {
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true })
   fs.writeFileSync(OUT_FILE, JSON.stringify(issues, null, 2), 'utf8')
-  console.log(`[sync-weekly] Synced ${issues.length} weekly issue(s) from ${SOURCE_DIR} -> src/data/weekly.json`)
+  console.log(`[sync-weekly] Synced ${issues.length} weekly issue(s) -> src/weekly/data/weekly.json`)
 }
 
 main()

@@ -1,5 +1,5 @@
 import { ArrowRight, ExternalLink } from 'lucide-react'
-import { FOOTBALL_ARTICLES } from '../data/football'
+import { FOOTBALL_ARTICLES } from './data/football'
 
 export default function FootballIndex({ onOpenArticle }) {
   return (
@@ -23,7 +23,7 @@ export default function FootballIndex({ onOpenArticle }) {
               <div className="kpi-lbl">深度专题盘点</div>
             </div>
             <div className="kpi-cell">
-              <div className="kpi-num">107</div>
+              <div className="kpi-num">152</div>
               <div className="kpi-lbl">结构化追踪球员</div>
             </div>
             <div className="kpi-cell">

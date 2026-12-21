@@ -2,12 +2,17 @@
 
 线上地址：https://ytzmzmq.github.io/archive/
 
-多主题静态网站，按栏目采用独立编辑部视觉风格：
+## 目录结构（按主题拆分为 3 个独立模块）
 
-- **总览**：瑞士编辑部期刊风枢纽页
-- **足球档案（《一些无聊的搜集》）**：深墨画报头图 + 出版级三线交互表（沙尔克专题切换皇家蓝）
-- **周报汇总（Weekly Digest）**：暖纸研究简报风，支持标签筛选与全文检索
-- **围棋理论（《瞎说围棋理论》）**：宣纸棋盘墨韵风，含热谱分析译丛与组合博弈术语表
+```text
+src/
+  hub/          # 首页总览（HomePage.jsx）
+  football/     # 主题 1：足球数据档案（FootballIndex, FootballArticle, data/football.js）
+  weekly/       # 主题 2：周报汇总（WeeklyPage, data/weekly.json）
+  weiqi/        # 主题 3：围棋理论与 GoRatings 历史榜（WeiqiPage, GoRatingsExplorer, data/weiqi.js）
+  App.jsx       # 路由与多主题切换
+  index.css     # 全局编辑部设计系统
+```
 
 ## 开发与构建
 
@@ -17,4 +22,4 @@ npm run dev
 npm run build
 ```
 
-如需从外部周报目录自动同步 `summary.md` 到 `src/data/weekly.json`，可在未入库的 `.env.local` 中配置 `WEEKLY_SOURCE_DIR` 环境变量后运行 `npm run sync:weekly`。
+如需从外部周报目录自动同步 `summary.md` 到 `src/weekly/data/weekly.json`，可在未入库的 `.env.local` 中配置 `WEEKLY_SOURCE_DIR` 后运行 `npm run sync:weekly`。

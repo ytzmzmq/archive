@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, Search } from 'lucide-react'
-import WEEKLY_ISSUES from '../data/weekly.json'
+import WEEKLY_ISSUES from './data/weekly.json'
 
 function renderInline(text) {
   const tokens = []

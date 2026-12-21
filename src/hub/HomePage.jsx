@@ -1,7 +1,7 @@
 import { ArrowRight, ExternalLink } from 'lucide-react'
-import { FOOTBALL_ARTICLES } from '../data/football'
-import { WEIQI_ARTICLES } from '../data/weiqi'
-import WEEKLY_ISSUES from '../data/weekly.json'
+import { FOOTBALL_ARTICLES } from '../football/data/football'
+import { WEIQI_ARTICLES } from '../weiqi/data/weiqi'
+import WEEKLY_ISSUES from '../weekly/data/weekly.json'
 
 const GITHUB_REPOS = [
   {
@@ -91,7 +91,7 @@ export default function HomePage({ onNavigate }) {
         <aside className="hub-colophon">
           <div className="hub-colophon-row">
             <span>足球结构化盘点</span>
-            <strong>{FOOTBALL_ARTICLES.length} 篇 / 107 人次</strong>
+            <strong>{FOOTBALL_ARTICLES.length} 篇 / 152 人次</strong>
           </div>
           <div className="hub-colophon-row">
             <span>科研与财经周报</span>

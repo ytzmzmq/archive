@@ -7,7 +7,7 @@ import {
   FOSSILS_DATA,
   GERMANY_DATA,
   SCHALKE_DATA,
-} from '../data/football'
+} from './data/football'
 
 function probDotClass(prob) {
   if (prob === '极高') return 'dot-high'
@@ -682,36 +682,149 @@ function SchalkeView({ meta, onBack }) {
 }
 
 /* ============================================================================
-   5. Asian Players in Europe Vol. 1 View
+   5. Asian Players in Europe Vol. 1 View (信息收集时间：2026-02-08)
    ============================================================================ */
+function tierDotClass(tier) {
+  if (tier === '成年国脚') return 'dot-mid-high'
+  if (tier === '青年国脚') return 'dot-high'
+  return 'dot-low'
+}
+
 function AsiaEuropeView({ meta, onBack }) {
+  const [countryFilter, setCountryFilter] = useState('全部')
+  const [tierFilter, setTierFilter] = useState('全部')
+  const [query, setQuery] = useState('')
+
+  const countries = ['全部', '乌兹别克斯坦', '卡塔尔', '中国']
+  const tiers = ['全部', '成年国脚', '青年国脚', '未曾入选']
+
+  const filtered = useMemo(() => {
+    return ASIA_EUROPE_DATA.players.filter((p) => {
+      if (countryFilter !== '全部' && p.country !== countryFilter) return false
+      if (tierFilter !== '全部' && p.tier !== tierFilter) return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.club.toLowerCase().includes(q) ||
+          p.league.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [countryFilter, tierFilter, query])
+
   return (
     <>
-      <ArticleBand meta={meta} lead={ASIA_EUROPE_DATA.lead} onBack={onBack} />
+      <ArticleBand meta={meta} lead={ASIA_EUROPE_DATA.lead} kpis={ASIA_EUROPE_DATA.kpis} onBack={onBack} />
       <div className="wrap" style={{ paddingBottom: 64 }}>
-        <div className="top-rule-note">
-          <h3>原表国家队层级色标体系</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 10 }}>
-            {ASIA_EUROPE_DATA.legend.map((l) => (
-              <div key={l.label} style={{ fontSize: 13.5 }}>
-                <span className="status-label" style={{ marginRight: 6 }}>
-                  <span
-                    className={`status-dot ${
-                      l.style === 'badge-mid-high' ? 'dot-mid-high' : l.style === 'badge-high' ? 'dot-high' : 'dot-low'
-                    }`}
-                  />
-                  {l.label}
-                </span>
-                <span style={{ color: 'var(--muted)' }}>— {l.desc}</span>
-              </div>
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>三国国脚层级分布汇总（收集时间：{ASIA_EUROPE_DATA.collectedAt}）</h3>
+          <span className="section-bar-meta">SNAPSHOT · {ASIA_EUROPE_DATA.collectedAt}</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>国家</th>
+                <th className="num">收录人数</th>
+                <th className="num">成年国脚</th>
+                <th className="num">青年国脚</th>
+                <th className="num">未曾入选</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ASIA_EUROPE_DATA.summaryByCountry.map((s) => (
+                <tr key={s.country}>
+                  <td><strong>{s.country}</strong></td>
+                  <td className="num"><strong>{s.total}</strong></td>
+                  <td className="num">{s.senior}</td>
+                  <td className="num">{s.youth}</td>
+                  <td className="num">{s.none}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>旅欧球员明细表（当前显示 {filtered.length} 人）</h3>
+          <span className="section-bar-meta">信息收集时间：{ASIA_EUROPE_DATA.collectedAt}</span>
+        </div>
+
+        <div className="toolbar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="tab-group">
+              {countries.map((c) => (
+                <button
+                  key={c}
+                  className={`tab-btn ${countryFilter === c ? 'active' : ''}`}
+                  onClick={() => setCountryFilter(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="search-box">
+              <Search size={14} />
+              <input
+                placeholder="检索球员 / 俱乐部 / 联赛..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="tab-group">
+            {tiers.map((t) => (
+              <button
+                key={t}
+                className={`tab-btn ${tierFilter === t ? 'active' : ''}`}
+                onClick={() => setTierFilter(t)}
+              >
+                {t}
+              </button>
             ))}
           </div>
         </div>
 
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>国家</th>
+                <th>球员</th>
+                <th>俱乐部 / 梯队</th>
+                <th>联赛层级</th>
+                <th>国字号履历</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p) => (
+                <tr key={`${p.country}-${p.name}-${p.club}`}>
+                  <td>{p.flag}</td>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.club}</td>
+                  <td style={{ color: 'var(--muted)' }}>{p.league}</td>
+                  <td>
+                    <span className="status-label">
+                      <span className={`status-dot ${tierDotClass(p.tier)}`} />
+                      {p.tier}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>三国留洋结构简述</h3>
+          <span className="section-bar-meta">COUNTRY NOTES</span>
+        </div>
         <div className="open-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
           {ASIA_EUROPE_DATA.countries.map((c) => (
             <div key={c.name} className="open-item">
-              <div className="open-item-title" style={{ fontSize: 19, marginBottom: 4 }}>{c.name}</div>
+              <div className="open-item-title" style={{ fontSize: 18, marginBottom: 4 }}>{c.name}</div>
               <div className="open-item-meta" style={{ color: 'var(--accent)', fontWeight: 600 }}>
                 路径特征：{c.mode}
               </div>
@@ -722,13 +835,6 @@ function AsiaEuropeView({ meta, onBack }) {
               </ul>
             </div>
           ))}
-        </div>
-
-        <div className="top-rule-note">
-          <h3>后续数据扩展位</h3>
-          <p>
-            原知乎文章中该篇以 3 张彩色电子表格截图展示明细，后续将补充升级为完整的逐人三线交互表。
-          </p>
         </div>
       </div>
     </>
