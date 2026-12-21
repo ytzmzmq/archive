@@ -170,7 +170,7 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-theme-label">ARCHIVAL MONOGRAPH · 暖纸研究简报</div>
             <h2 className="channel-title">周报汇总</h2>
             <p className="channel-desc">
-              聚合科研前沿与财经宏观周度摘要，以冷静舒展的纸面排印呈现年度前沿进展、全球宏观主线与跨周跟踪清单。
+              聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。
             </p>
           </div>
           <div className="channel-action">
@@ -186,7 +186,7 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-theme-label">XUAN &amp; SUMI · 宣纸棋理典籍</div>
             <h2 className="channel-title">瞎说围棋理论</h2>
             <p className="channel-desc">
-              宣纸底色配细格线棋盘头图，收录《围棋热谱分析》四篇译注、大猪嘴常型、术语表及 GoRatings 1980–2026 历史等级分榜。
+              收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及GoRatings 1980–2026历史等级分榜。
             </p>
           </div>
           <div className="channel-action">
