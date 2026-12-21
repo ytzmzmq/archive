@@ -809,12 +809,13 @@ button {
   margin: 0;
 }
 
-/* Editorial Top-Rule Note (Strictly replaces border-left callout!) */
+/* Editorial Note (Pure typography, zero tinted box) */
 .top-rule-note {
-  border-top: 2px solid var(--accent);
-  background: var(--surface);
-  padding: 20px 24px;
-  margin: 28px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  padding: 16px 0;
+  margin: 24px 0;
 }
 
 .top-rule-note h3 {
@@ -891,11 +892,11 @@ button {
   margin: 0 0 12px;
 }
 
-/* Zero border-left callout: subtle hairline top+bottom archival note */
+/* Zero tinted box: pure typography with subtle hairline rules */
 .md-quote {
   margin: 14px 0;
-  padding: 12px 16px;
-  background: var(--surface);
+  padding: 10px 0;
+  background: transparent;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
   font-size: 13.5px;
