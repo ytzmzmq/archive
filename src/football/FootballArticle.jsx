@@ -14,6 +14,7 @@ import {
 } from './data/football'
 import {
   MORANDI,
+  SciBarLineChart,
   SciChartSwitcher,
   SciHorizontalBarChart,
   SciStackedBarChart,
@@ -299,16 +300,18 @@ function GermanyView({ meta, onBack }) {
             },
             {
               id: 'year',
-              label: '按世界杯届别分布',
+              label: '按世界杯届别演变',
               meta: 'n = 15',
               render: () => (
-                <SciVerticalHistogram
-                  bins={yearCounts}
+                <SciBarLineChart
+                  points={yearCounts}
                   yLabel="人数"
                   xLabel="世界杯届别"
-                  color={MORANDI.sageTeal}
-                  height={270}
-                  ariaLabel="德国队空降奇兵按届别分布"
+                  barColor={MORANDI.sageTeal}
+                  lineColor={MORANDI.charcoal}
+                  labelFontSize={12}
+                  height={275}
+                  ariaLabel="德国队空降奇兵按届别演变图"
                 />
               ),
             },
@@ -1496,18 +1499,20 @@ function LeicesterEnglandView({ meta, onBack }) {
   const [onlySingle, setOnlySingle] = useState(false)
   const [query, setQuery] = useState('')
 
-  const seasonBins = useMemo(
+  const seasonPoints = useMemo(
     () =>
       [...LEICESTER_ENGLAND_DATA.seasons]
         .reverse()
         .map((s) => ({
           label: s.short,
           value: s.cappedCount + s.uncappedCount,
-          color: s.isBreak
+          barColor: s.isBreak
             ? MORANDI.neutralGrey
             : s.singleCore
             ? MORANDI.terracotta
             : MORANDI.slateBlue,
+          nodeFill: s.singleCore ? MORANDI.terracotta : s.isBreak ? MORANDI.neutralGrey : '#FFFFFF',
+          nodeStroke: s.singleCore ? MORANDI.terracotta : MORANDI.charcoal,
         })),
     []
   )
@@ -1554,14 +1559,14 @@ function LeicesterEnglandView({ meta, onBack }) {
             {
               id: 'timeline',
               label: '20 季人数演变（含 06-07 中断季）',
-              meta: '红柱为单核续命季',
+              meta: '红点为单核续命季',
               render: () => (
-                <SciVerticalHistogram
-                  bins={seasonBins}
+                <SciBarLineChart
+                  points={seasonPoints}
                   yLabel="符合条件人数"
                   xLabel="赛季（2006-07 至 2026-27）"
                   labelFontSize={10}
-                  height={285}
+                  height={295}
                   ariaLabel="莱斯特城2006-07至2026-27赛季英格兰国脚人数演变图"
                 />
               ),

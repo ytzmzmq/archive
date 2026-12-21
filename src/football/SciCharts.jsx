@@ -536,3 +536,193 @@ export function SciVerticalHistogram({
     </svg>
   )
 }
+
+export function SciBarLineChart({
+  points,
+  yLabel = '人数',
+  xLabel = '',
+  barColor = MORANDI.slateBlue,
+  lineColor = MORANDI.charcoal,
+  width = 960,
+  height = 295,
+  labelFontSize = 10.5,
+  ariaLabel,
+}) {
+  const maxVal = Math.max(...points.map((p) => p.value), 1)
+  const ticks = niceTicks(maxVal, 4)
+  const domainMax = Math.max(maxVal, ticks[ticks.length - 1])
+
+  const pad = { top: 28, right: 24, bottom: xLabel ? 56 : 36, left: 54 }
+  const innerW = width - pad.left - pad.right
+  const innerH = height - pad.top - pad.bottom
+  const yOf = (v) => pad.top + innerH - (v / domainMax) * innerH
+  const slotW = innerW / points.length
+  const barW = Math.min(46, slotW * 0.46)
+
+  const coords = points.map((p, i) => ({
+    ...p,
+    cx: pad.left + i * slotW + slotW / 2,
+    cy: yOf(p.value),
+  }))
+
+  const polylinePoints = coords.map((c) => `${c.cx.toFixed(1)},${c.cy.toFixed(1)}`).join(' ')
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label={ariaLabel || yLabel}
+    >
+      {ticks
+        .filter((t) => t > 0)
+        .map((t) => (
+          <line
+            key={`grid-${t}`}
+            x1={pad.left}
+            y1={yOf(t)}
+            x2={pad.left + innerW}
+            y2={yOf(t)}
+            stroke={MORANDI.grid}
+            strokeWidth="0.8"
+            strokeDasharray="2 3"
+          />
+        ))}
+
+      {/* Muted histogram bars */}
+      {coords.map((c) => {
+        const h = pad.top + innerH - c.cy
+        return (
+          <rect
+            key={`bar-${c.label}`}
+            x={c.cx - barW / 2}
+            y={c.cy}
+            width={barW}
+            height={Math.max(0, h)}
+            rx="0"
+            fill={c.barColor || barColor}
+            fillOpacity="0.28"
+          />
+        )
+      })}
+
+      {/* Trend polyline */}
+      <polyline
+        fill="none"
+        stroke={lineColor}
+        strokeWidth="2"
+        strokeLinejoin="miter"
+        points={polylinePoints}
+      />
+
+      {/* Data nodes + value labels + x ticks */}
+      {coords.map((c) => (
+        <g key={`pt-${c.label}`}>
+          <circle
+            cx={c.cx}
+            cy={c.cy}
+            r="4.2"
+            fill={c.nodeFill || '#FFFFFF'}
+            stroke={c.nodeStroke || lineColor}
+            strokeWidth="2"
+          />
+          <text
+            x={c.cx}
+            y={c.cy - 10}
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="600"
+            fill={c.nodeStroke || MORANDI.charcoal}
+            fontFamily="var(--font-mono)"
+          >
+            {c.value}
+          </text>
+          <line
+            x1={c.cx}
+            y1={pad.top + innerH}
+            x2={c.cx}
+            y2={pad.top + innerH + 5}
+            stroke={MORANDI.charcoal}
+            strokeWidth="1"
+          />
+          <text
+            x={c.cx}
+            y={pad.top + innerH + 20}
+            textAnchor="middle"
+            fontSize={labelFontSize}
+            fill={MORANDI.charcoal}
+            fontFamily={labelFontSize <= 10.5 ? 'var(--font-mono)' : 'var(--font-sans)'}
+          >
+            {stripLeadingFlags(c.label)}
+          </text>
+        </g>
+      ))}
+
+      {/* L-shaped axes */}
+      <line
+        x1={pad.left}
+        y1={pad.top}
+        x2={pad.left}
+        y2={pad.top + innerH}
+        stroke={MORANDI.charcoal}
+        strokeWidth="1.1"
+      />
+      <line
+        x1={pad.left}
+        y1={pad.top + innerH}
+        x2={pad.left + innerW}
+        y2={pad.top + innerH}
+        stroke={MORANDI.charcoal}
+        strokeWidth="1.1"
+      />
+
+      {ticks.map((t) => (
+        <g key={`ytick-${t}`}>
+          <line
+            x1={pad.left - 5}
+            y1={yOf(t)}
+            x2={pad.left}
+            y2={yOf(t)}
+            stroke={MORANDI.charcoal}
+            strokeWidth="1"
+          />
+          <text
+            x={pad.left - 10}
+            y={yOf(t) + 4}
+            textAnchor="end"
+            fontSize="11.5"
+            fill="var(--muted)"
+            fontFamily="var(--font-mono)"
+          >
+            {t}
+          </text>
+        </g>
+      ))}
+
+      <text
+        x={16}
+        y={pad.top + innerH / 2}
+        textAnchor="middle"
+        fontSize="12"
+        fill="var(--muted)"
+        fontFamily="var(--font-sans)"
+        transform={`rotate(-90, 16, ${pad.top + innerH / 2})`}
+      >
+        {yLabel}
+      </text>
+
+      {xLabel && (
+        <text
+          x={pad.left + innerW / 2}
+          y={height - 6}
+          textAnchor="middle"
+          fontSize="12"
+          fill="var(--muted)"
+          fontFamily="var(--font-sans)"
+        >
+          {xLabel}
+        </text>
+      )}
+    </svg>
+  )
+}

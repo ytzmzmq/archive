@@ -2,6 +2,8 @@ import { ArrowRight, ExternalLink } from 'lucide-react'
 import { FOOTBALL_ARTICLES } from './data/football'
 
 export default function FootballIndex({ onOpenArticle }) {
+  const sortedArticles = [...FOOTBALL_ARTICLES].sort((a, b) => b.date.localeCompare(a.date))
+
   return (
     <div>
       <section className="dark-band">
@@ -38,7 +40,7 @@ export default function FootballIndex({ onOpenArticle }) {
       </section>
 
       <section className="wrap dossier-catalog">
-        {FOOTBALL_ARTICLES.map((art, i) => (
+        {sortedArticles.map((art, i) => (
           <article
             key={art.id}
             className="catalog-row"

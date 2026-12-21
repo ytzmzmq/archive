@@ -19,6 +19,12 @@ const GITHUB_REPOS = [
 export default function HomePage({ onNavigate }) {
   const latestWeekly = WEEKLY_ISSUES[0]
 
+  const byId = (id) => FOOTBALL_ARTICLES.find((a) => a.id === id)
+  const leicester = byId('leicester-england-streak')
+  const denmark = byId('denmark-relegation')
+  const schalke = byId('schalke-wc2026')
+  const fossils = byId('wc2026-fossils')
+
   const featured = [
     ...(latestWeekly
       ? [
@@ -31,27 +37,50 @@ export default function HomePage({ onNavigate }) {
           },
         ]
       : []),
-    {
-      cat: '足球 · 降级样本',
-      date: FOOTBALL_ARTICLES[0].date,
-      title: FOOTBALL_ARTICLES[0].title,
-      sub: FOOTBALL_ARTICLES[0].summary,
-      route: '/football/denmark-relegation',
-    },
-    {
-      cat: '足球 · 48队盘点',
-      date: FOOTBALL_ARTICLES[2].date,
-      title: FOOTBALL_ARTICLES[2].title,
-      sub: FOOTBALL_ARTICLES[2].summary,
-      route: '/football/wc2026-fossils',
-    },
-    {
-      cat: '足球 · S04 专题',
-      date: FOOTBALL_ARTICLES[3].date,
-      title: FOOTBALL_ARTICLES[3].title,
-      sub: FOOTBALL_ARTICLES[3].summary,
-      route: '/football/schalke-wc2026',
-    },
+    ...(leicester
+      ? [
+          {
+            cat: '足球 · 莱斯特城',
+            date: leicester.date,
+            title: leicester.title,
+            sub: leicester.summary,
+            route: '/football/leicester-england-streak',
+          },
+        ]
+      : []),
+    ...(denmark
+      ? [
+          {
+            cat: '足球 · 降级样本',
+            date: denmark.date,
+            title: denmark.title,
+            sub: denmark.summary,
+            route: '/football/denmark-relegation',
+          },
+        ]
+      : []),
+    ...(schalke
+      ? [
+          {
+            cat: '足球 · S04 专题',
+            date: schalke.date,
+            title: schalke.title,
+            sub: schalke.summary,
+            route: '/football/schalke-wc2026',
+          },
+        ]
+      : []),
+    ...(fossils
+      ? [
+          {
+            cat: '足球 · 48队盘点',
+            date: fossils.date,
+            title: fossils.title,
+            sub: fossils.summary,
+            route: '/football/wc2026-fossils',
+          },
+        ]
+      : []),
     {
       cat: '围棋 · 死活常型',
       date: WEIQI_ARTICLES[0].date,
@@ -59,7 +88,7 @@ export default function HomePage({ onNavigate }) {
       sub: WEIQI_ARTICLES[0].excerpt,
       route: '/weiqi',
     },
-  ]
+  ].sort((a, b) => b.date.localeCompare(a.date))
 
   return (
     <div className="wrap">
