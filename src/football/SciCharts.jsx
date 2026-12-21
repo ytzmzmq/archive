@@ -1,7 +1,10 @@
-// Publication-grade SVG charts following local sci-figure-studio design tokens:
-// - Morandi low-saturation academic palette (#4A6FA5, #5B8E7D, #C06C54, #C69C53, #7D5A7B, #7F8C8D)
+import { useState } from 'react'
+
+// Publication-grade SVG charts calibrated for full-width HTML editorial layout (.wrap = 1124px):
+// - Morandi low-saturation academic palette (sci-figure-studio tokens)
 // - 0px square geometry, zero drop shadows, zero tinted boxes
 // - Crisp L-shaped axes (#2C3E50) with outward tick marks and tabular numerals
+// - Full-width 960px coordinate system so text stays ~12–14px on desktop with zero wasted whitespace
 
 export const MORANDI = {
   slateBlue: '#4A6FA5',
@@ -14,7 +17,7 @@ export const MORANDI = {
   grid: '#DCE1DF',
 }
 
-function niceTicks(maxVal, targetCount = 4) {
+function niceTicks(maxVal, targetCount = 5) {
   if (maxVal <= 0) return [0, 1]
   const rawStep = maxVal / targetCount
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)))
@@ -34,6 +37,40 @@ function niceTicks(maxVal, targetCount = 4) {
   return ticks
 }
 
+export function stripLeadingFlags(text) {
+  return String(text || '')
+    .replace(/^[\u{1F1E6}-\u{1F1FF}\u{1F3F4}\u{E0061}-\u{E007F}\s]+/gu, '')
+    .trim()
+}
+
+export function SciChartSwitcher({ tabs }) {
+  const [activeId, setActiveId] = useState(tabs[0]?.id)
+  const current = tabs.find((t) => t.id === activeId) || tabs[0]
+
+  return (
+    <div style={{ marginBottom: 32 }}>
+      <div
+        className="toolbar"
+        style={{ padding: '0 0 12px', marginBottom: 18, borderBottom: '1px solid var(--hairline)' }}
+      >
+        <div className="tab-group" style={{ gap: '4px 22px' }}>
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              className={`tab-btn ${current.id === t.id ? 'active' : ''}`}
+              onClick={() => setActiveId(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {current.meta && <span className="section-bar-meta">{current.meta}</span>}
+      </div>
+      {current.render()}
+    </div>
+  )
+}
+
 export function SciHorizontalBarChart({
   data,
   xLabel = '人数',
@@ -42,18 +79,18 @@ export function SciHorizontalBarChart({
   color = MORANDI.slateBlue,
   colorFn,
   valueFormatter = (d) => `${d.value}`,
-  labelWidth = 96,
-  rightPad = 56,
-  rowHeight = 25,
-  barHeight = 14,
-  width = 520,
+  labelWidth = 112,
+  rightPad = 76,
+  rowHeight = 32,
+  barHeight = 16,
+  width = 960,
   ariaLabel,
 }) {
   const computedMax = maxValue ?? Math.max(...data.map((d) => d.value), 1)
-  const ticks = tickValues ?? niceTicks(computedMax, 4)
+  const ticks = tickValues ?? niceTicks(computedMax, 5)
   const domainMax = Math.max(computedMax, ticks[ticks.length - 1])
 
-  const pad = { top: 10, right: rightPad, bottom: 38, left: labelWidth }
+  const pad = { top: 8, right: rightPad, bottom: 44, left: labelWidth }
   const innerW = width - pad.left - pad.right
   const innerH = data.length * rowHeight
   const H = pad.top + innerH + pad.bottom
@@ -66,7 +103,6 @@ export function SciHorizontalBarChart({
       role="img"
       aria-label={ariaLabel || xLabel}
     >
-      {/* Subtle vertical reference grid */}
       {ticks
         .filter((t) => t > 0)
         .map((t) => (
@@ -77,12 +113,11 @@ export function SciHorizontalBarChart({
             x2={xOf(t)}
             y2={pad.top + innerH}
             stroke={MORANDI.grid}
-            strokeWidth="0.75"
+            strokeWidth="0.8"
             strokeDasharray="2 3"
           />
         ))}
 
-      {/* Bars */}
       {data.map((d, i) => {
         const cy = pad.top + i * rowHeight + rowHeight / 2
         const barW = Math.max(0, (d.value / domainMax) * innerW)
@@ -90,14 +125,14 @@ export function SciHorizontalBarChart({
         return (
           <g key={d.label}>
             <text
-              x={pad.left - 9}
-              y={cy + 4}
+              x={pad.left - 12}
+              y={cy + 4.5}
               textAnchor="end"
-              fontSize="11.5"
+              fontSize="12.5"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-sans)"
             >
-              {d.label}
+              {stripLeadingFlags(d.label)}
             </text>
             <rect
               x={pad.left}
@@ -108,9 +143,9 @@ export function SciHorizontalBarChart({
               fill={fill}
             />
             <text
-              x={pad.left + barW + 6}
-              y={cy + 3.8}
-              fontSize="11"
+              x={pad.left + barW + 8}
+              y={cy + 4.2}
+              fontSize="12"
               fontWeight="600"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-mono)"
@@ -128,7 +163,7 @@ export function SciHorizontalBarChart({
         x2={pad.left}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
       <line
         x1={pad.left}
@@ -136,25 +171,24 @@ export function SciHorizontalBarChart({
         x2={pad.left + innerW}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
 
-      {/* Outward X ticks */}
       {ticks.map((t) => (
         <g key={`tick-${t}`}>
           <line
             x1={xOf(t)}
             y1={pad.top + innerH}
             x2={xOf(t)}
-            y2={pad.top + innerH + 4}
+            y2={pad.top + innerH + 5}
             stroke={MORANDI.charcoal}
-            strokeWidth="0.9"
+            strokeWidth="1"
           />
           <text
             x={xOf(t)}
-            y={pad.top + innerH + 17}
+            y={pad.top + innerH + 19}
             textAnchor="middle"
-            fontSize="10.5"
+            fontSize="11.5"
             fill="var(--muted)"
             fontFamily="var(--font-mono)"
           >
@@ -163,12 +197,11 @@ export function SciHorizontalBarChart({
         </g>
       ))}
 
-      {/* X-axis title */}
       <text
         x={pad.left + innerW / 2}
         y={H - 4}
         textAnchor="middle"
-        fontSize="11"
+        fontSize="12"
         fill="var(--muted)"
         fontFamily="var(--font-sans)"
       >
@@ -182,22 +215,22 @@ export function SciStackedBarChart({
   data,
   series,
   xLabel = '人数',
-  labelWidth = 96,
-  rightPad = 42,
-  rowHeight = 32,
-  barHeight = 16,
-  width = 520,
+  labelWidth = 104,
+  rightPad = 48,
+  rowHeight = 40,
+  barHeight = 18,
+  width = 960,
   ariaLabel,
 }) {
   const maxTotal = Math.max(
     ...data.map((d) => series.reduce((acc, s) => acc + (d[s.key] || 0), 0)),
     1
   )
-  const ticks = niceTicks(maxTotal, 4)
+  const ticks = niceTicks(maxTotal, 5)
   const domainMax = Math.max(maxTotal, ticks[ticks.length - 1])
 
-  const legendH = 26
-  const pad = { top: legendH + 6, right: rightPad, bottom: 38, left: labelWidth }
+  const legendH = 28
+  const pad = { top: legendH + 8, right: rightPad, bottom: 44, left: labelWidth }
   const innerW = width - pad.left - pad.right
   const innerH = data.length * rowHeight
   const H = pad.top + innerH + pad.bottom
@@ -210,28 +243,23 @@ export function SciStackedBarChart({
       role="img"
       aria-label={ariaLabel || xLabel}
     >
-      {/* Inline top legend (square swatches, zero rounded badges) */}
-      <g transform={`translate(${pad.left}, 12)`}>
-        {series.map((s, idx) => {
-          const offsetX = idx * 102
-          return (
-            <g key={s.key} transform={`translate(${offsetX}, 0)`}>
-              <rect x="0" y="-7" width="9" height="9" rx="0" fill={s.color} />
-              <text
-                x="14"
-                y="1"
-                fontSize="11"
-                fill={MORANDI.charcoal}
-                fontFamily="var(--font-sans)"
-              >
-                {s.label}
-              </text>
-            </g>
-          )
-        })}
+      <g transform={`translate(${pad.left}, 14)`}>
+        {series.map((s, idx) => (
+          <g key={s.key} transform={`translate(${idx * 116}, 0)`}>
+            <rect x="0" y="-8" width="10" height="10" rx="0" fill={s.color} />
+            <text
+              x="16"
+              y="1"
+              fontSize="12"
+              fill={MORANDI.charcoal}
+              fontFamily="var(--font-sans)"
+            >
+              {s.label}
+            </text>
+          </g>
+        ))}
       </g>
 
-      {/* Subtle vertical reference grid */}
       {ticks
         .filter((t) => t > 0)
         .map((t) => (
@@ -242,12 +270,11 @@ export function SciStackedBarChart({
             x2={xOf(t)}
             y2={pad.top + innerH}
             stroke={MORANDI.grid}
-            strokeWidth="0.75"
+            strokeWidth="0.8"
             strokeDasharray="2 3"
           />
         ))}
 
-      {/* Stacked bars */}
       {data.map((d, i) => {
         const cy = pad.top + i * rowHeight + rowHeight / 2
         let acc = 0
@@ -255,14 +282,14 @@ export function SciStackedBarChart({
         return (
           <g key={d.label}>
             <text
-              x={pad.left - 9}
-              y={cy + 4}
+              x={pad.left - 12}
+              y={cy + 4.5}
               textAnchor="end"
-              fontSize="11.5"
+              fontSize="12.5"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-sans)"
             >
-              {d.label}
+              {stripLeadingFlags(d.label)}
             </text>
             {series.map((s) => {
               const val = d[s.key] || 0
@@ -283,9 +310,9 @@ export function SciStackedBarChart({
               )
             })}
             <text
-              x={xOf(total) + 6}
-              y={cy + 3.8}
-              fontSize="11"
+              x={xOf(total) + 8}
+              y={cy + 4.2}
+              fontSize="12"
               fontWeight="600"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-mono)"
@@ -303,7 +330,7 @@ export function SciStackedBarChart({
         x2={pad.left}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
       <line
         x1={pad.left}
@@ -311,25 +338,24 @@ export function SciStackedBarChart({
         x2={pad.left + innerW}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
 
-      {/* Outward X ticks */}
       {ticks.map((t) => (
         <g key={`tick-${t}`}>
           <line
             x1={xOf(t)}
             y1={pad.top + innerH}
             x2={xOf(t)}
-            y2={pad.top + innerH + 4}
+            y2={pad.top + innerH + 5}
             stroke={MORANDI.charcoal}
-            strokeWidth="0.9"
+            strokeWidth="1"
           />
           <text
             x={xOf(t)}
-            y={pad.top + innerH + 17}
+            y={pad.top + innerH + 19}
             textAnchor="middle"
-            fontSize="10.5"
+            fontSize="11.5"
             fill="var(--muted)"
             fontFamily="var(--font-mono)"
           >
@@ -342,7 +368,7 @@ export function SciStackedBarChart({
         x={pad.left + innerW / 2}
         y={H - 4}
         textAnchor="middle"
-        fontSize="11"
+        fontSize="12"
         fill="var(--muted)"
         fontFamily="var(--font-sans)"
       >
@@ -357,20 +383,20 @@ export function SciVerticalHistogram({
   yLabel = '人数',
   xLabel = '',
   color = MORANDI.sageTeal,
-  width = 520,
-  height = 280,
+  width = 960,
+  height = 290,
   ariaLabel,
 }) {
   const maxVal = Math.max(...bins.map((b) => b.value), 1)
   const ticks = niceTicks(maxVal, 4)
   const domainMax = Math.max(maxVal, ticks[ticks.length - 1])
 
-  const pad = { top: 22, right: 18, bottom: xLabel ? 52 : 34, left: 46 }
+  const pad = { top: 24, right: 24, bottom: xLabel ? 56 : 36, left: 54 }
   const innerW = width - pad.left - pad.right
   const innerH = height - pad.top - pad.bottom
   const yOf = (v) => pad.top + innerH - (v / domainMax) * innerH
   const slotW = innerW / bins.length
-  const barW = Math.min(54, slotW * 0.62)
+  const barW = Math.min(76, slotW * 0.48)
 
   return (
     <svg
@@ -379,7 +405,6 @@ export function SciVerticalHistogram({
       role="img"
       aria-label={ariaLabel || yLabel}
     >
-      {/* Subtle horizontal reference grid */}
       {ticks
         .filter((t) => t > 0)
         .map((t) => (
@@ -390,12 +415,11 @@ export function SciVerticalHistogram({
             x2={pad.left + innerW}
             y2={yOf(t)}
             stroke={MORANDI.grid}
-            strokeWidth="0.75"
+            strokeWidth="0.8"
             strokeDasharray="2 3"
           />
         ))}
 
-      {/* Vertical bars */}
       {bins.map((b, i) => {
         const cx = pad.left + i * slotW + slotW / 2
         const topY = yOf(b.value)
@@ -412,9 +436,9 @@ export function SciVerticalHistogram({
             />
             <text
               x={cx}
-              y={topY - 6}
+              y={topY - 7}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fontWeight="600"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-mono)"
@@ -425,19 +449,19 @@ export function SciVerticalHistogram({
               x1={cx}
               y1={pad.top + innerH}
               x2={cx}
-              y2={pad.top + innerH + 4}
+              y2={pad.top + innerH + 5}
               stroke={MORANDI.charcoal}
-              strokeWidth="0.9"
+              strokeWidth="1"
             />
             <text
               x={cx}
-              y={pad.top + innerH + 17}
+              y={pad.top + innerH + 20}
               textAnchor="middle"
-              fontSize="10.5"
+              fontSize="12"
               fill={MORANDI.charcoal}
               fontFamily="var(--font-sans)"
             >
-              {b.label}
+              {stripLeadingFlags(b.label)}
             </text>
           </g>
         )
@@ -450,7 +474,7 @@ export function SciVerticalHistogram({
         x2={pad.left}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
       <line
         x1={pad.left}
@@ -458,25 +482,24 @@ export function SciVerticalHistogram({
         x2={pad.left + innerW}
         y2={pad.top + innerH}
         stroke={MORANDI.charcoal}
-        strokeWidth="1"
+        strokeWidth="1.1"
       />
 
-      {/* Outward Y ticks */}
       {ticks.map((t) => (
         <g key={`ytick-${t}`}>
           <line
-            x1={pad.left - 4}
+            x1={pad.left - 5}
             y1={yOf(t)}
             x2={pad.left}
             y2={yOf(t)}
             stroke={MORANDI.charcoal}
-            strokeWidth="0.9"
+            strokeWidth="1"
           />
           <text
-            x={pad.left - 8}
-            y={yOf(t) + 3.5}
+            x={pad.left - 10}
+            y={yOf(t) + 4}
             textAnchor="end"
-            fontSize="10.5"
+            fontSize="11.5"
             fill="var(--muted)"
             fontFamily="var(--font-mono)"
           >
@@ -485,26 +508,24 @@ export function SciVerticalHistogram({
         </g>
       ))}
 
-      {/* Y-axis label */}
       <text
-        x={14}
+        x={16}
         y={pad.top + innerH / 2}
         textAnchor="middle"
-        fontSize="11"
+        fontSize="12"
         fill="var(--muted)"
         fontFamily="var(--font-sans)"
-        transform={`rotate(-90, 14, ${pad.top + innerH / 2})`}
+        transform={`rotate(-90, 16, ${pad.top + innerH / 2})`}
       >
         {yLabel}
       </text>
 
-      {/* X-axis label */}
       {xLabel && (
         <text
           x={pad.left + innerW / 2}
           y={height - 6}
           textAnchor="middle"
-          fontSize="11"
+          fontSize="12"
           fill="var(--muted)"
           fontFamily="var(--font-sans)"
         >
