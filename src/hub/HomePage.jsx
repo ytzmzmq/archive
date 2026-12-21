@@ -7,12 +7,25 @@ const GITHUB_REPOS = [
   {
     name: 'WorldCup_Player_Club_Experience',
     url: 'https://github.com/ytzmzmq/WorldCup_Player_Club_Experience',
-    desc: '2026 FIFA 世界杯 48 支参赛队、1,245 名球员俱乐部履历库（支持中英文检索）。',
+    desc: '2026 FIFA世界杯48支参赛队、1,245名球员俱乐部履历库（支持中英文检索）。',
   },
   {
     name: 'goratings_history_data',
     url: 'https://github.com/ytzmzmq/goratings_history_data',
-    desc: '按年份抓取 GoRatings 历史围棋棋手与 Elo 等级分数据的 Python 爬虫工具。',
+    desc: '按年份抓取GoRatings历史围棋棋手与Elo等级分数据的Python爬虫工具。',
+  },
+]
+
+const EXTERNAL_PROFILES = [
+  {
+    name: '知乎 · S04LEIVIL',
+    url: 'https://www.zhihu.com/people/guo-hu-zheng-rong',
+    desc: '《一些无聊的搜集》与《瞎说围棋理论》专栏原发个人主页。',
+  },
+  {
+    name: '哔哩哔哩 · S04LEIVIL',
+    url: 'https://space.bilibili.com/1558485777',
+    desc: '哔哩哔哩个人空间与视频动态主页。',
   },
 ]
 
@@ -212,7 +225,7 @@ export default function HomePage({ onNavigate }) {
           <h2>关联开源数据仓库</h2>
           <span className="section-bar-meta">GITHUB.COM/YTZMZMQ</span>
         </div>
-        <div className="repo-strip">
+        <div className="repo-strip" style={{ paddingBottom: 44 }}>
           {GITHUB_REPOS.map((repo) => (
             <a key={repo.name} href={repo.url} target="_blank" rel="noreferrer" className="repo-item">
               <div className="repo-name">
@@ -220,6 +233,24 @@ export default function HomePage({ onNavigate }) {
                 <ExternalLink size={13} />
               </div>
               <p className="repo-desc">{repo.desc}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="section-bar">
+          <h2>站外个人主页</h2>
+          <span className="section-bar-meta">EXTERNAL PROFILES · S04LEIVIL</span>
+        </div>
+        <div className="repo-strip">
+          {EXTERNAL_PROFILES.map((profile) => (
+            <a key={profile.name} href={profile.url} target="_blank" rel="noreferrer" className="repo-item">
+              <div className="repo-name">
+                <span>{profile.name}</span>
+                <ExternalLink size={13} />
+              </div>
+              <p className="repo-desc">{profile.desc}</p>
             </a>
           ))}
         </div>
