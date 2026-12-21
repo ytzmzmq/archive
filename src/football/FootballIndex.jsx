@@ -14,7 +14,6 @@ export default function FootballIndex({ onOpenArticle }) {
           <h1 className="display-h1">足球数据档案与结构化盘点</h1>
           <p className="dark-band-lead">
             基于 Transfermarkt、FIFA、RSSSF 等公开数据的跨赛季与跨届别盘点。
-            以出版级三线表与结构化索引重构原本的静态图文，支持按俱乐部、大洲、届别与概率实时检索。
           </p>
 
           <div className="kpi-strip">

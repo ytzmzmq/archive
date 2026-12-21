@@ -10,6 +10,12 @@ import {
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
 } from './data/football'
+import {
+  MORANDI,
+  SciHorizontalBarChart,
+  SciStackedBarChart,
+  SciVerticalHistogram,
+} from './SciCharts'
 
 function probDotClass(prob) {
   if (prob === '极高') return 'dot-high'
@@ -102,10 +108,35 @@ function DenmarkView({ meta, onBack }) {
       .sort((a, b) => (sortBy === 'caps' ? b.caps - a.caps : b.goals - a.goals))
   }, [clubFilter, query, sortBy])
 
+  const clubCounts = useMemo(() => {
+    const map = new Map()
+    for (const p of DENMARK_DATA.players) {
+      map.set(p.club, (map.get(p.club) || 0) + 1)
+    }
+    return Array.from(map.entries())
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value)
+  }, [])
+
   return (
     <>
       <ArticleBand meta={meta} lead={DENMARK_DATA.lead} kpis={DENMARK_DATA.kpis} onBack={onBack} />
       <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>降级俱乐部涉及丹麦国脚人数分布</h3>
+          <span className="section-bar-meta">7 CLUBS · 15 RECORDS</span>
+        </div>
+        <div style={{ maxWidth: 640, marginBottom: 12 }}>
+          <SciHorizontalBarChart
+            data={clubCounts}
+            xLabel="涉及人数（含前季降级记录）"
+            color={MORANDI.slateBlue}
+            labelWidth={108}
+            rowHeight={28}
+            ariaLabel="7支降级俱乐部涉及丹麦国脚人数分布图"
+          />
+        </div>
+
         <div className="toolbar">
           <div className="tab-group">
             {clubNames.map((c) => (
@@ -211,6 +242,26 @@ function GermanyView({ meta, onBack }) {
       .sort((a, b) => b[sortField] - a[sortField])
   }, [archetype, sortField])
 
+  const archetypeCounts = useMemo(() => {
+    const labels = {
+      firefighter: '极限救火',
+      breakout: '联赛妖人',
+      lottery: '拔苗助长',
+      special: '特别篇（格策）',
+    }
+    const counts = { firefighter: 0, breakout: 0, lottery: 0, special: 0 }
+    for (const p of GERMANY_DATA.players) counts[p.archetype] = (counts[p.archetype] || 0) + 1
+    return Object.entries(labels).map(([k, label]) => ({ label, value: counts[k] }))
+  }, [])
+
+  const yearCounts = useMemo(() => {
+    const years = [2010, 2014, 2022, 2026]
+    return years.map((y) => ({
+      label: `${y} 届`,
+      value: GERMANY_DATA.players.filter((p) => p.year === y).length,
+    }))
+  }, [])
+
   return (
     <>
       <ArticleBand meta={meta} lead={GERMANY_DATA.lead} kpis={GERMANY_DATA.kpis} onBack={onBack} />
@@ -218,6 +269,38 @@ function GermanyView({ meta, onBack }) {
         <div className="top-rule-note">
           <h3>筛选标准</h3>
           <p>{GERMANY_DATA.criteria}</p>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: 36,
+            marginBottom: 20,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>a. 按类型分布（n = 15）</div>
+            <SciHorizontalBarChart
+              data={archetypeCounts}
+              xLabel="人数"
+              color={MORANDI.slateBlue}
+              labelWidth={98}
+              rowHeight={30}
+              ariaLabel="德国队空降奇兵按类型分布"
+            />
+          </div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>b. 按世界杯届别分布（n = 15）</div>
+            <SciVerticalHistogram
+              bins={yearCounts}
+              yLabel="人数"
+              color={MORANDI.sageTeal}
+              height={200}
+              ariaLabel="德国队空降奇兵按届别分布"
+            />
+          </div>
         </div>
 
         <div className="toolbar">
@@ -291,73 +374,25 @@ function GermanyView({ meta, onBack }) {
    3. World Cup 2026 Fossils View (with Post-Tournament Audit & Calibration)
    ============================================================================ */
 function CalibrationChart({ data }) {
-  const W = 540
-  const H = 205
-  const pad = { top: 12, right: 92, bottom: 26, left: 54 }
-  const innerW = W - pad.left - pad.right
-  const rowH = (H - pad.top - pad.bottom) / data.length
-  const xOf = (pct) => pad.left + (pct / 100) * innerW
-
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="赛前预测概率分级与实际入选率校准图">
-      {[0, 25, 50, 75, 100].map((tick) => (
-        <g key={tick}>
-          <line
-            x1={xOf(tick)}
-            y1={pad.top}
-            x2={xOf(tick)}
-            y2={H - pad.bottom}
-            stroke="var(--hairline)"
-            strokeDasharray={tick === 0 ? undefined : '2 3'}
-          />
-          <text
-            x={xOf(tick)}
-            y={H - 8}
-            textAnchor="middle"
-            fontSize="10.5"
-            fill="var(--muted)"
-            fontFamily="var(--font-mono)"
-          >
-            {tick}%
-          </text>
-        </g>
-      ))}
-      {data.map((d, i) => {
-        const cy = pad.top + i * rowH + rowH / 2
-        const barH = 16
-        return (
-          <g key={d.tier}>
-            <text
-              x={pad.left - 10}
-              y={cy + 4}
-              textAnchor="end"
-              fontSize="12"
-              fontWeight="700"
-              fill="var(--ink)"
-            >
-              {d.tier}
-            </text>
-            <rect
-              x={pad.left}
-              y={cy - barH / 2}
-              width={Math.max(2, (d.rate / 100) * innerW)}
-              height={barH}
-              fill={d.rate >= 80 ? 'var(--accent)' : d.rate >= 50 ? '#004d9d' : '#71717a'}
-            />
-            <text
-              x={xOf(d.rate) + 8}
-              y={cy + 4}
-              fontSize="11.5"
-              fontWeight="700"
-              fill="var(--ink)"
-              fontFamily="var(--font-mono)"
-            >
-              {d.rate.toFixed(1)}% ({d.hit}/{d.total})
-            </text>
-          </g>
-        )
-      })}
-    </svg>
+    <SciHorizontalBarChart
+      data={data.map((d) => ({
+        label: d.tier,
+        value: d.rate,
+        hit: d.hit,
+        total: d.total,
+      }))}
+      maxValue={100}
+      tickValues={[0, 25, 50, 75, 100]}
+      xLabel="实际入选率（%）"
+      colorFn={(d) => (d.value >= 80 ? MORANDI.sageTeal : d.value >= 50 ? MORANDI.slateBlue : MORANDI.neutralGrey)}
+      valueFormatter={(d) => `${d.value.toFixed(1)}% (${d.hit}/${d.total})`}
+      labelWidth={54}
+      rightPad={96}
+      rowHeight={34}
+      barHeight={16}
+      ariaLabel="赛前预测概率分级与实际入选率校准图"
+    />
   )
 }
 
@@ -627,10 +662,64 @@ function SchalkeView({ meta, onBack }) {
     })
   }, [teamFilter, typeFilter, query])
 
+  const teamCounts = useMemo(() => {
+    const map = new Map()
+    for (const p of SCHALKE_DATA.players) {
+      map.set(p.team, (map.get(p.team) || 0) + 1)
+    }
+    return Array.from(map.entries())
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value)
+  }, [])
+
+  const typeCounts = useMemo(() => {
+    return ['现役沙尔克', '青训出品', '曾效力'].map((label) => ({
+      label,
+      value: SCHALKE_DATA.players.filter((p) => p.type === label).length,
+    }))
+  }, [])
+
   return (
     <>
       <ArticleBand meta={meta} lead={SCHALKE_DATA.lead} kpis={SCHALKE_DATA.kpis} onBack={onBack} schalke />
       <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>国家队与矿厂履历分布（n = 24）</h3>
+          <span className="section-bar-meta">13 NATIONAL TEAMS</span>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: 36,
+            marginBottom: 16,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>a. 按参赛国家队分布</div>
+            <SciHorizontalBarChart
+              data={teamCounts}
+              xLabel="人数"
+              color={MORANDI.slateBlue}
+              labelWidth={92}
+              rowHeight={22}
+              barHeight={12}
+              ariaLabel="沙尔克球员按参赛国家队分布图"
+            />
+          </div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>b. 按沙尔克履历分类</div>
+            <SciVerticalHistogram
+              bins={typeCounts}
+              yLabel="人数"
+              color={MORANDI.sageTeal}
+              height={230}
+              ariaLabel="沙尔克球员按履历分类分布图"
+            />
+          </div>
+        </div>
+
         <div className="toolbar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
           <div className="tab-group">
             {teams.map((t) => (
@@ -730,29 +819,61 @@ function AsiaEuropeView({ meta, onBack }) {
           <h3>三国国脚层级分布汇总（收集时间：{ASIA_EUROPE_DATA.collectedAt}）</h3>
           <span className="section-bar-meta">SNAPSHOT · {ASIA_EUROPE_DATA.collectedAt}</span>
         </div>
-        <div className="table-scroll">
-          <table className="editorial-table">
-            <thead>
-              <tr>
-                <th>国家</th>
-                <th className="num">收录人数</th>
-                <th className="num">成年国脚</th>
-                <th className="num">青年国脚</th>
-                <th className="num">未曾入选</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ASIA_EUROPE_DATA.summaryByCountry.map((s) => (
-                <tr key={s.country}>
-                  <td><strong>{s.country}</strong></td>
-                  <td className="num"><strong>{s.total}</strong></td>
-                  <td className="num">{s.senior}</td>
-                  <td className="num">{s.youth}</td>
-                  <td className="num">{s.none}</td>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: 36,
+            marginBottom: 28,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
+              三国旅欧球员国脚层级堆叠分布（n = 45）
+            </div>
+            <SciStackedBarChart
+              data={ASIA_EUROPE_DATA.summaryByCountry.map((s) => ({
+                label: s.country.replace(/^[^\u4e00-\u9fa5]+/, '').trim(),
+                senior: s.senior,
+                youth: s.youth,
+                none: s.none,
+              }))}
+              series={[
+                { key: 'senior', label: '成年国脚', color: MORANDI.slateBlue },
+                { key: 'youth', label: '青年国脚', color: MORANDI.sageTeal },
+                { key: 'none', label: '未曾入选', color: MORANDI.neutralGrey },
+              ]}
+              xLabel="旅欧球员人数"
+              labelWidth={92}
+              rowHeight={38}
+              ariaLabel="三国旅欧球员国脚层级分布图"
+            />
+          </div>
+          <div className="table-scroll" style={{ marginBottom: 0 }}>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>国家</th>
+                  <th className="num">收录人数</th>
+                  <th className="num">成年国脚</th>
+                  <th className="num">青年国脚</th>
+                  <th className="num">未曾入选</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ASIA_EUROPE_DATA.summaryByCountry.map((s) => (
+                  <tr key={s.country}>
+                    <td><strong>{s.country}</strong></td>
+                    <td className="num"><strong>{s.total}</strong></td>
+                    <td className="num">{s.senior}</td>
+                    <td className="num">{s.youth}</td>
+                    <td className="num">{s.none}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="section-bar" style={{ marginTop: 32 }}>
@@ -896,31 +1017,63 @@ function LowerTierView({ meta, onBack }) {
           <h3>各国低级别职业联赛分布汇总（收集时间：{LOWER_TIER_DATA.collectedAt}）</h3>
           <span className="section-bar-meta">SNAPSHOT · {LOWER_TIER_DATA.collectedAt}</span>
         </div>
-        <div className="table-scroll">
-          <table className="editorial-table">
-            <thead>
-              <tr>
-                <th>国家</th>
-                <th className="num">合计</th>
-                <th className="num">二级联赛</th>
-                <th className="num">三级联赛</th>
-                <th className="num">四级联赛</th>
-                <th>覆盖联赛</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LOWER_TIER_DATA.summaryByCountry.map((s) => (
-                <tr key={s.key}>
-                  <td><strong>{s.country}</strong></td>
-                  <td className="num"><strong>{s.total}</strong></td>
-                  <td className="num">{s.tier2}</td>
-                  <td className="num">{s.tier3}</td>
-                  <td className="num">{s.tier4}</td>
-                  <td style={{ color: 'var(--muted)' }}>{s.leagues}</td>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: 36,
+            marginBottom: 28,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
+              各国低级别职业联赛层级堆叠分布（n = 31）
+            </div>
+            <SciStackedBarChart
+              data={LOWER_TIER_DATA.summaryByCountry.map((s) => ({
+                label: s.key,
+                tier2: s.tier2,
+                tier3: s.tier3,
+                tier4: s.tier4,
+              }))}
+              series={[
+                { key: 'tier2', label: '二级联赛', color: MORANDI.slateBlue },
+                { key: 'tier3', label: '三级联赛', color: MORANDI.ochreSand },
+                { key: 'tier4', label: '四级联赛', color: MORANDI.terracotta },
+              ]}
+              xLabel="本国前国脚人数"
+              labelWidth={64}
+              rowHeight={34}
+              ariaLabel="各国低级别职业联赛本国前国脚分布图"
+            />
+          </div>
+          <div className="table-scroll" style={{ marginBottom: 0 }}>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>国家</th>
+                  <th className="num">合计</th>
+                  <th className="num">二级</th>
+                  <th className="num">三级</th>
+                  <th className="num">四级</th>
+                  <th>覆盖联赛</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {LOWER_TIER_DATA.summaryByCountry.map((s) => (
+                  <tr key={s.key}>
+                    <td><strong>{s.country}</strong></td>
+                    <td className="num"><strong>{s.total}</strong></td>
+                    <td className="num">{s.tier2}</td>
+                    <td className="num">{s.tier3}</td>
+                    <td className="num">{s.tier4}</td>
+                    <td style={{ color: 'var(--muted)' }}>{s.leagues}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="section-bar" style={{ marginTop: 32 }}>
@@ -1068,13 +1221,78 @@ function SaudiNonBig4View({ meta, onBack }) {
     return list
   }, [clubFilter, capFilter, sortBy, query])
 
+  const clubBarData = useMemo(
+    () =>
+      [...clubSummary]
+        .sort((a, b) => b.count - a.count)
+        .map((c) => ({ label: c.club, value: c.count })),
+    [clubSummary]
+  )
+
+  const peakValueBins = useMemo(() => {
+    const bins = [
+      { label: '≤500万', min: 0, max: 500, value: 0 },
+      { label: '500–1000万', min: 500, max: 1000, value: 0 },
+      { label: '1000–2000万', min: 1000, max: 2000, value: 0 },
+      { label: '2000–3500万', min: 2000, max: 3500, value: 0 },
+      { label: '>3500万', min: 3500, max: Infinity, value: 0 },
+    ]
+    for (const p of SAUDI_NON_BIG4_DATA.players) {
+      const bin = bins.find((b) => p.peakValue > b.min && p.peakValue <= b.max) || bins[0]
+      bin.value += 1
+    }
+    return bins
+  }, [])
+
   return (
     <>
       <ArticleBand meta={meta} lead={SAUDI_NON_BIG4_DATA.lead} kpis={SAUDI_NON_BIG4_DATA.kpis} onBack={onBack} />
       <div className="wrap" style={{ paddingBottom: 64 }}>
         <div className="section-bar" style={{ marginTop: 36 }}>
-          <h3>14 支球队分布汇总（收集时间：{SAUDI_NON_BIG4_DATA.collectedAt}）</h3>
+          <h3>14 支球队人数与历史最高身价分布（收集时间：{SAUDI_NON_BIG4_DATA.collectedAt}）</h3>
           <span className="section-bar-meta">SNAPSHOT · {SAUDI_NON_BIG4_DATA.collectedAt}</span>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: 36,
+            marginBottom: 32,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
+              a. 各球队前五大联赛球员人数（n = 50）
+            </div>
+            <SciHorizontalBarChart
+              data={clubBarData}
+              xLabel="收录人数"
+              color={MORANDI.slateBlue}
+              labelWidth={92}
+              rowHeight={22}
+              barHeight={12}
+              ariaLabel="沙特联非四大豪门14支球队前五大联赛球员人数分布图"
+            />
+          </div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
+              b. 球员历史最高身价分布直方图（欧元，n = 50）
+            </div>
+            <SciVerticalHistogram
+              bins={peakValueBins}
+              yLabel="球员人数"
+              xLabel="历史最高身价区间（欧元）"
+              color={MORANDI.sageTeal}
+              height={320}
+              ariaLabel="沙特联非四大豪门球员历史最高身价分布直方图"
+            />
+          </div>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 12 }}>
+          <h3>14 支球队分布汇总表</h3>
+          <span className="section-bar-meta">14 CLUBS · 50 PLAYERS</span>
         </div>
         <div className="table-scroll">
           <table className="editorial-table">
