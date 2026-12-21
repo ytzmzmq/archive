@@ -61,6 +61,17 @@ export const FOOTBALL_ARTICLES = [
     metrics: ['31 名本国前国脚', '收集于 2026-04-23', '4 国 / 8 个联赛', '二级联赛 27 人'],
   },
   {
+    id: 'epl-england-internationals',
+    title: '2025-26 赛季英超各队（前）英格兰国脚分布（≤3人球队名单）',
+    shortTitle: '英超各队（前）英格兰国脚（≤3人）',
+    date: '2026-04-23',
+    tag: '联赛快照 · 英超',
+    themeVariant: 'pitch',
+    summary:
+      '信息收集时间：2026-04-23。当赛季英超 20 支球队中除桑德兰外其余 19 队均拥有（前）英格兰国脚；本篇记录其中出场国脚 ≤ 3 人的 11 支球队（共收录 21 名出场国脚与 2 名入选未登场球员）。',
+    metrics: ['19/20 队拥有', '11 支 ≤3 人球队', '21 出场 + 2 未登场', '收集于 2026-04-23'],
+  },
+  {
     id: 'asia-europe-1',
     title: '亚洲球员旅欧情况调查（1）——乌兹别克斯坦、卡塔尔和中国',
     shortTitle: '亚洲球员旅欧调查（1）',
@@ -614,5 +625,133 @@ export const SAUDI_NON_BIG4_DATA = {
     { club: '布赖代先锋', name: '诺曼', peakValue: 1300, peakLabel: '1300万', formerClubs: '诺维奇', nationalTeam: '挪威' },
     { club: '布赖代先锋', name: '奥马尔-冈萨雷斯', peakValue: 250, peakLabel: '250万', formerClubs: '阿雅克肖', nationalTeam: '喀麦隆' },
     { club: '布赖代先锋', name: '安德烈-莫雷拉', peakValue: 120, peakLabel: '120万', formerClubs: '阿斯顿维拉', nationalTeam: '无' },
+  ],
+}
+
+// ============================================================================
+// 8. 2025-26 赛季英超拥有（前）英格兰国脚球队名单（≤3人球队，信息收集时间：2026-04-23）
+// ============================================================================
+export const EPL_ENGLAND_DATA = {
+  collectedAt: '2026-04-23',
+  lead: '信息收集时间：2026-04-23。2025-26 赛季英超 20 支球队中，除桑德兰外其余 19 支球队均拥有（前）英格兰成年国家队球员。以下记录其中成年队出场国脚人数 ≤ 3 人的 11 支球队名单（总计栏中的“+”表示另含曾入选大名单但尚未登场的球员）。',
+  kpis: [
+    { value: '19 / 20', label: '拥有（前）英格兰国脚球队' },
+    { value: '11 队', label: '出场国脚 ≤ 3 人（含桑德兰 0 人）' },
+    { value: '21', label: '≤3 人球队合计出场国脚' },
+    { value: '2', label: '入选未登场补充人数' },
+  ],
+  clubs: [
+    {
+      club: '布莱顿',
+      capped: 3,
+      uncapped: 1,
+      totalLabel: '3+',
+      playersText: '斯蒂尔（入选未登场）、邓克、米尔纳、维尔贝克',
+    },
+    {
+      club: '西汉姆联',
+      capped: 3,
+      uncapped: 0,
+      totalLabel: '3',
+      playersText: '沃克-彼得斯、鲍恩、威尔逊',
+    },
+    {
+      club: '诺丁汉森林',
+      capped: 3,
+      uncapped: 0,
+      totalLabel: '3',
+      playersText: '埃利奥特-安德森、吉布斯-怀特、赫德森-奥多伊',
+    },
+    {
+      club: '伯恩茅斯',
+      capped: 2,
+      uncapped: 1,
+      totalLabel: '2+',
+      playersText: '弗雷泽-福斯特、刘易斯-库克、亚历克斯-斯科特（入选未登场）',
+    },
+    {
+      club: '伯恩利',
+      capped: 2,
+      uncapped: 0,
+      totalLabel: '2',
+      playersText: '沃德-普劳斯、凯尔-沃克',
+    },
+    {
+      club: '利物浦',
+      capped: 2,
+      uncapped: 0,
+      totalLabel: '2',
+      playersText: '乔-戈麦斯、柯蒂斯-琼斯',
+    },
+    {
+      club: '狼队',
+      capped: 2,
+      uncapped: 0,
+      totalLabel: '2',
+      playersText: '约翰斯通、安热尔-戈麦斯',
+    },
+    {
+      club: '利兹联',
+      capped: 2,
+      uncapped: 0,
+      totalLabel: '2',
+      playersText: '贾斯汀、勒温',
+    },
+    {
+      club: '布伦特福德',
+      capped: 1,
+      uncapped: 0,
+      totalLabel: '1',
+      playersText: '亨德森',
+    },
+    {
+      club: '富勒姆',
+      capped: 1,
+      uncapped: 0,
+      totalLabel: '1',
+      playersText: '史密斯-罗',
+    },
+    {
+      club: '桑德兰',
+      capped: 0,
+      uncapped: 0,
+      totalLabel: '0',
+      playersText: '无（当赛季英超 20 队中唯一无（前）英格兰国脚球队）',
+    },
+  ],
+  players: [
+    // 布莱顿 (3 出场 + 1 入选未登场)
+    { club: '布莱顿', name: '邓克', status: '成年队出场' },
+    { club: '布莱顿', name: '米尔纳', status: '成年队出场' },
+    { club: '布莱顿', name: '维尔贝克', status: '成年队出场' },
+    { club: '布莱顿', name: '斯蒂尔', status: '入选未登场' },
+    // 西汉姆联 (3)
+    { club: '西汉姆联', name: '沃克-彼得斯', status: '成年队出场' },
+    { club: '西汉姆联', name: '鲍恩', status: '成年队出场' },
+    { club: '西汉姆联', name: '威尔逊', status: '成年队出场' },
+    // 诺丁汉森林 (3)
+    { club: '诺丁汉森林', name: '埃利奥特-安德森', status: '成年队出场' },
+    { club: '诺丁汉森林', name: '吉布斯-怀特', status: '成年队出场' },
+    { club: '诺丁汉森林', name: '赫德森-奥多伊', status: '成年队出场' },
+    // 伯恩茅斯 (2 出场 + 1 入选未登场)
+    { club: '伯恩茅斯', name: '弗雷泽-福斯特', status: '成年队出场' },
+    { club: '伯恩茅斯', name: '刘易斯-库克', status: '成年队出场' },
+    { club: '伯恩茅斯', name: '亚历克斯-斯科特', status: '入选未登场' },
+    // 伯恩利 (2)
+    { club: '伯恩利', name: '沃德-普劳斯', status: '成年队出场' },
+    { club: '伯恩利', name: '凯尔-沃克', status: '成年队出场' },
+    // 利物浦 (2)
+    { club: '利物浦', name: '乔-戈麦斯', status: '成年队出场' },
+    { club: '利物浦', name: '柯蒂斯-琼斯', status: '成年队出场' },
+    // 狼队 (2)
+    { club: '狼队', name: '约翰斯通', status: '成年队出场' },
+    { club: '狼队', name: '安热尔-戈麦斯', status: '成年队出场' },
+    // 利兹联 (2)
+    { club: '利兹联', name: '贾斯汀', status: '成年队出场' },
+    { club: '利兹联', name: '勒温', status: '成年队出场' },
+    // 布伦特福德 (1)
+    { club: '布伦特福德', name: '亨德森', status: '成年队出场' },
+    // 富勒姆 (1)
+    { club: '富勒姆', name: '史密斯-罗', status: '成年队出场' },
   ],
 }

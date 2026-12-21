@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, Search } from 'lucide-react'
 import {
   ASIA_EUROPE_DATA,
   DENMARK_DATA,
+  EPL_ENGLAND_DATA,
   FOOTBALL_ARTICLES,
   FOSSILS_DATA,
   GERMANY_DATA,
@@ -35,6 +36,7 @@ export default function FootballArticle({ articleId, onBack }) {
       {articleId === 'wc2026-fossils' && <FossilsView meta={meta} onBack={onBack} />}
       {articleId === 'schalke-wc2026' && <SchalkeView meta={meta} onBack={onBack} />}
       {articleId === 'lower-tier-internationals' && <LowerTierView meta={meta} onBack={onBack} />}
+      {articleId === 'epl-england-internationals' && <EplEnglandView meta={meta} onBack={onBack} />}
       {articleId === 'asia-europe-1' && <AsiaEuropeView meta={meta} onBack={onBack} />}
       {articleId === 'saudi-non-big4' && <SaudiNonBig4View meta={meta} onBack={onBack} />}
     </div>
@@ -1369,6 +1371,111 @@ function SaudiNonBig4View({ meta, onBack }) {
                   <td className="num">{p.peakLabel}</td>
                   <td style={{ color: 'var(--muted)' }}>{p.formerClubs}</td>
                   <td>{p.nationalTeam}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   8. 2025-26 EPL Clubs with <= 3 (Former) England Internationals (2026-04-23)
+   ============================================================================ */
+function EplEnglandView({ meta, onBack }) {
+  const [tierFilter, setTierFilter] = useState('ALL')
+  const [query, setQuery] = useState('')
+
+  const filteredClubs = useMemo(() => {
+    return EPL_ENGLAND_DATA.clubs.filter((c) => {
+      if (tierFilter !== 'ALL' && String(c.capped) !== tierFilter) return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return c.club.toLowerCase().includes(q) || c.playersText.toLowerCase().includes(q)
+      }
+      return true
+    })
+  }, [tierFilter, query])
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={EPL_ENGLAND_DATA.lead} kpis={EPL_ENGLAND_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>出场国脚 ≤ 3 人球队分布图（收集时间：{EPL_ENGLAND_DATA.collectedAt}）</h3>
+          <span className="section-bar-meta">SNAPSHOT · {EPL_ENGLAND_DATA.collectedAt}</span>
+        </div>
+        <div style={{ marginBottom: 32 }}>
+          <SciStackedBarChart
+            data={EPL_ENGLAND_DATA.clubs.map((c) => ({
+              label: c.club,
+              capped: c.capped,
+              uncapped: c.uncapped,
+            }))}
+            series={[
+              { key: 'capped', label: '成年队出场国脚', color: MORANDI.slateBlue },
+              { key: 'uncapped', label: '入选未登场', color: MORANDI.ochreSand },
+            ]}
+            xLabel="（前）英格兰国脚人数"
+            labelWidth={96}
+            rowHeight={30}
+            barHeight={15}
+            ariaLabel="2025-26赛季英超拥有不超过3名英格兰国脚球队分布图"
+          />
+        </div>
+
+        <div className="section-bar">
+          <h3>球队与球员名单（当前显示 {filteredClubs.length} 支球队）</h3>
+          <span className="section-bar-meta">11 CLUBS · 21 CAPPED + 2 UNCAPPED</span>
+        </div>
+
+        <div className="toolbar">
+          <div className="tab-group">
+            {[
+              { id: 'ALL', label: '全部 (11)' },
+              { id: '3', label: '3 人 (3)' },
+              { id: '2', label: '2 人 (5)' },
+              { id: '1', label: '1 人 (2)' },
+              { id: '0', label: '0 人 (1)' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                className={`tab-btn ${tierFilter === t.id ? 'active' : ''}`}
+                onClick={() => setTierFilter(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="search-box">
+            <Search size={14} />
+            <input
+              placeholder="检索球队 / 球员..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球队</th>
+                <th>（前）英格兰国脚（≤3）</th>
+                <th className="num">出场人数</th>
+                <th className="num">总计</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredClubs.map((c) => (
+                <tr key={c.club}>
+                  <td><strong>{c.club}</strong></td>
+                  <td style={{ color: c.capped === 0 ? 'var(--muted)' : 'var(--ink)' }}>{c.playersText}</td>
+                  <td className="num">{c.capped}</td>
+                  <td className="num"><strong>{c.totalLabel}</strong></td>
                 </tr>
               ))}
             </tbody>
