@@ -8,6 +8,7 @@
     "dev": "node scripts/sync-weekly.mjs && vite",
     "prebuild": "node scripts/sync-weekly.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/generate-seo.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

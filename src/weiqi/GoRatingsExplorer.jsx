@@ -485,7 +485,10 @@ export default function GoRatingsExplorer() {
 
   useEffect(() => {
     let alive = true
-    fetch('./data/goratings_top100_by_year.csv')
+    const csvUrl = import.meta.env.DEV
+      ? '/data/goratings_top100_by_year.csv'
+      : new URL('../data/goratings_top100_by_year.csv', import.meta.url).href
+    fetch(csvUrl)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.text()

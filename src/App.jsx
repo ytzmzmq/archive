@@ -4,36 +4,118 @@ import FootballIndex from './football/FootballIndex'
 import FootballArticle from './football/FootballArticle'
 import WeeklyPage from './weekly/WeeklyPage'
 import WeiqiPage from './weiqi/WeiqiPage'
+import { FOOTBALL_ARTICLES } from './football/data/football'
+
+function getBasePrefix() {
+  const p = window.location.pathname
+  if (p === '/archive' || p.startsWith('/archive/')) return '/archive'
+  return ''
+}
+
+function normalizePath(rawPath) {
+  let clean = (rawPath || '/').split('?')[0].replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/'
+  if (!clean.startsWith('/')) clean = '/' + clean
+  return clean
+}
 
 function parseRoute() {
-  const raw = window.location.hash.replace(/^#/, '') || '/'
-  if (raw.startsWith('/football/')) {
-    return { section: 'football', articleId: raw.slice('/football/'.length) }
+  // 1. Honor legacy hash URLs (#/football/...) for 100% backward compatibility
+  const hashRaw = window.location.hash.replace(/^#/, '')
+  if (hashRaw && hashRaw.startsWith('/') && hashRaw !== '/') {
+    const clean = normalizePath(hashRaw)
+    if (clean.startsWith('/football/')) {
+      return { section: 'football', articleId: clean.slice('/football/'.length) }
+    }
+    if (clean === '/football') return { section: 'football', articleId: null }
+    if (clean === '/weekly') return { section: 'weekly', articleId: null }
+    if (clean === '/weiqi') return { section: 'weiqi', articleId: null }
   }
-  if (raw === '/football') return { section: 'football', articleId: null }
-  if (raw === '/weekly') return { section: 'weekly', articleId: null }
-  if (raw === '/weiqi') return { section: 'weiqi', articleId: null }
+
+  // 2. Clean path routing (/archive/football/<id>/, /football/<id>/, /weekly/, /weiqi/)
+  const base = getBasePrefix()
+  let path = window.location.pathname
+  if (base && path.startsWith(base)) {
+    path = path.slice(base.length) || '/'
+  }
+  const clean = normalizePath(path)
+  if (clean.startsWith('/football/')) {
+    return { section: 'football', articleId: clean.slice('/football/'.length) }
+  }
+  if (clean === '/football') return { section: 'football', articleId: null }
+  if (clean === '/weekly') return { section: 'weekly', articleId: null }
+  if (clean === '/weiqi') return { section: 'weiqi', articleId: null }
   return { section: 'hub', articleId: null }
+}
+
+function getRouteMeta(route) {
+  const site = '经纬录 · 边角料档案馆 | S04LEIVIL'
+  if (route.section === 'football' && route.articleId) {
+    const art = FOOTBALL_ARTICLES.find((a) => a.id === route.articleId)
+    if (art) {
+      return { title: `${art.title} | ${site}`, desc: art.summary }
+    }
+  }
+  if (route.section === 'football') {
+    return {
+      title: `足球数据档案 | ${site}`,
+      desc: '源自《一些无聊的搜集》，围绕世界杯、洲际杯赛、欧洲主流与低级别联赛及国脚履历展开的跨赛季统计、名单盘点与数据整理。',
+    }
+  }
+  if (route.section === 'weekly') {
+    return {
+      title: `周报汇总 | ${site}`,
+      desc: '聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。',
+    }
+  }
+  if (route.section === 'weiqi') {
+    return {
+      title: `瞎说围棋理论与 GoRatings 历史榜 | ${site}`,
+      desc: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及 GoRatings 1980–2026 历史等级分榜。',
+    }
+  }
+  return {
+    title: site,
+    desc: '经纬录——边角料档案馆：S04LEIVIL 的足球数据盘点、科研财经周报与围棋理论笔记。',
+  }
 }
 
 export default function App() {
   const [route, setRoute] = useState(parseRoute)
 
   useEffect(() => {
-    const onHashChange = () => {
+    const onRouteChange = () => {
       setRoute(parseRoute())
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener('hashchange', onRouteChange)
+    window.addEventListener('popstate', onRouteChange)
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange)
+      window.removeEventListener('popstate', onRouteChange)
+    }
   }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', route.section)
-  }, [route.section])
+    const { title, desc } = getRouteMeta(route)
+    document.title = title
+    const metaDesc = document.querySelector('meta[name="description"]')
+    if (metaDesc) metaDesc.setAttribute('content', desc)
+  }, [route])
 
   const navigate = (path) => {
-    window.location.hash = path
+    const clean = normalizePath(path)
+    if (window.location.protocol === 'file:') {
+      window.location.hash = clean
+      return
+    }
+    const base = getBasePrefix()
+    const targetUrl = clean === '/' ? `${base}/` : `${base}${clean}/`
+    if (window.location.pathname !== targetUrl || window.location.hash) {
+      window.history.pushState(null, '', targetUrl)
+    }
+    setRoute(parseRoute())
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   return (
@@ -41,7 +123,7 @@ export default function App() {
       <header className="masthead">
         <div className="masthead-inner">
           <a
-            href="#/"
+            href={`${getBasePrefix()}/`}
             className="masthead-brand"
             onClick={(e) => {
               e.preventDefault()
