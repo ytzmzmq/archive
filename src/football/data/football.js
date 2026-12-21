@@ -8,6 +8,7 @@ export const FOOTBALL_ARTICLES = [
     date: '2026-12-21',
     tag: '俱乐部谱系 · 莱斯特城',
     themeVariant: 'pitch',
+    zhihuUrl: 'https://zhuanlan.zhihu.com/p/2118482733609510853',
     summary:
       '2026-27 赛季免签亚历克斯·麦卡锡后，莱斯特城将阵中拥有（前）英格兰国脚的纪录延续至连续 20 个赛季（2007-08 起），上次中断为 2006-07 赛季；含逐季 Transfermarkt 入选与出场次数核验。',
     metrics: ['连续 20 季不断档', '中断于 2006-07', '22 名独立球员', '4 个单核续命季'],
