@@ -19,11 +19,11 @@ export default function FootballIndex({ onOpenArticle }) {
 
           <div className="kpi-strip">
             <div className="kpi-cell">
-              <div className="kpi-num">05</div>
+              <div className="kpi-num">06</div>
               <div className="kpi-lbl">深度专题盘点</div>
             </div>
             <div className="kpi-cell">
-              <div className="kpi-num">152</div>
+              <div className="kpi-num">183</div>
               <div className="kpi-lbl">结构化追踪球员</div>
             </div>
             <div className="kpi-cell">
@@ -72,15 +72,17 @@ export default function FootballIndex({ onOpenArticle }) {
                   fontSize: 12,
                 }}
               >
-                <a
-                  href={art.zhihuUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                >
-                  知乎原稿 <ExternalLink size={11} />
-                </a>
+                {art.zhihuUrl && (
+                  <a
+                    href={art.zhihuUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    知乎原稿 <ExternalLink size={11} />
+                  </a>
+                )}
                 <span style={{ fontWeight: 700, color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   进入数据 <ArrowRight size={13} />
                 </span>

@@ -6,6 +6,7 @@ import {
   FOOTBALL_ARTICLES,
   FOSSILS_DATA,
   GERMANY_DATA,
+  LOWER_TIER_DATA,
   SCHALKE_DATA,
 } from './data/football'
 
@@ -25,6 +26,7 @@ export default function FootballArticle({ articleId, onBack }) {
       {articleId === 'germany-wildcards' && <GermanyView meta={meta} onBack={onBack} />}
       {articleId === 'wc2026-fossils' && <FossilsView meta={meta} onBack={onBack} />}
       {articleId === 'schalke-wc2026' && <SchalkeView meta={meta} onBack={onBack} />}
+      {articleId === 'lower-tier-internationals' && <LowerTierView meta={meta} onBack={onBack} />}
       {articleId === 'asia-europe-1' && <AsiaEuropeView meta={meta} onBack={onBack} />}
     </div>
   )
@@ -41,15 +43,19 @@ function ArticleBand({ meta, lead, kpis, onBack, schalke }) {
           <span>{meta.tag}</span>
           <span>/</span>
           <span>{meta.date}</span>
-          <span>/</span>
-          <a
-            href={meta.zhihuUrl}
-            target="_blank"
-            rel="noreferrer"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'underline' }}
-          >
-            知乎原稿 <ExternalLink size={11} />
-          </a>
+          {meta.zhihuUrl && (
+            <>
+              <span>/</span>
+              <a
+                href={meta.zhihuUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'underline' }}
+              >
+                知乎原稿 <ExternalLink size={11} />
+              </a>
+            </>
+          )}
         </div>
         <h1 className="display-h1">{meta.title}</h1>
         <p className="dark-band-lead">{lead}</p>
@@ -833,6 +839,171 @@ function AsiaEuropeView({ meta, onBack }) {
                   <li key={h}>{h}</li>
                 ))}
               </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   6. Lower-Tier Professional League Former Internationals (2026-04-23)
+   ============================================================================ */
+function levelDotClass(tier) {
+  if (tier === '二级联赛') return 'dot-mid-high'
+  if (tier === '三级联赛') return 'dot-mid'
+  return 'dot-low'
+}
+
+function LowerTierView({ meta, onBack }) {
+  const [countryFilter, setCountryFilter] = useState('全部')
+  const [tierFilter, setTierFilter] = useState('全部级别')
+  const [query, setQuery] = useState('')
+
+  const countries = ['全部', '英格兰', '意大利', '西班牙', '德国']
+  const tiers = ['全部级别', '二级联赛', '三级联赛', '四级联赛']
+
+  const filtered = useMemo(() => {
+    return LOWER_TIER_DATA.players.filter((p) => {
+      if (countryFilter !== '全部' && p.country !== countryFilter) return false
+      if (tierFilter !== '全部级别' && p.tier !== tierFilter) return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.league.toLowerCase().includes(q) ||
+          p.club.toLowerCase().includes(q) ||
+          p.country.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [countryFilter, tierFilter, query])
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={LOWER_TIER_DATA.lead} kpis={LOWER_TIER_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="top-rule-note">
+          <h3>统计口径与时间快照</h3>
+          <p>{LOWER_TIER_DATA.scopeNote}</p>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>各国低级别职业联赛分布汇总（收集时间：{LOWER_TIER_DATA.collectedAt}）</h3>
+          <span className="section-bar-meta">SNAPSHOT · {LOWER_TIER_DATA.collectedAt}</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>国家</th>
+                <th className="num">合计</th>
+                <th className="num">二级联赛</th>
+                <th className="num">三级联赛</th>
+                <th className="num">四级联赛</th>
+                <th>覆盖联赛</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LOWER_TIER_DATA.summaryByCountry.map((s) => (
+                <tr key={s.key}>
+                  <td><strong>{s.country}</strong></td>
+                  <td className="num"><strong>{s.total}</strong></td>
+                  <td className="num">{s.tier2}</td>
+                  <td className="num">{s.tier3}</td>
+                  <td className="num">{s.tier4}</td>
+                  <td style={{ color: 'var(--muted)' }}>{s.leagues}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>本国前国脚明细表（当前显示 {filtered.length} 人）</h3>
+          <span className="section-bar-meta">信息收集时间：{LOWER_TIER_DATA.collectedAt}</span>
+        </div>
+
+        <div className="toolbar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="tab-group">
+              {countries.map((c) => (
+                <button
+                  key={c}
+                  className={`tab-btn ${countryFilter === c ? 'active' : ''}`}
+                  onClick={() => setCountryFilter(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="search-box">
+              <Search size={14} />
+              <input
+                placeholder="检索球员 / 联赛 / 球队..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="tab-group">
+            {tiers.map((t) => (
+              <button
+                key={t}
+                className={`tab-btn ${tierFilter === t ? 'active' : ''}`}
+                onClick={() => setTierFilter(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>国家</th>
+                <th>球员</th>
+                <th>联赛</th>
+                <th>联赛层级</th>
+                <th>效力球队</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p) => (
+                <tr key={`${p.country}-${p.name}-${p.club}`}>
+                  <td>{p.flag}</td>
+                  <td><strong>{p.name}</strong></td>
+                  <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>{p.league}</td>
+                  <td>
+                    <span className="status-label">
+                      <span className={`status-dot ${levelDotClass(p.tier)}`} />
+                      {p.tier}
+                    </span>
+                  </td>
+                  <td>{p.club}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>多人聚集俱乐部（2 人及以上）</h3>
+          <span className="section-bar-meta">CLUB CLUSTERS</span>
+        </div>
+        <div className="open-grid">
+          {LOWER_TIER_DATA.multiPlayerClubs.map((c) => (
+            <div key={c.club} className="open-item">
+              <div className="open-item-head">
+                <span className="open-item-title">{c.club}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700 }}>{c.count} 人</span>
+              </div>
+              <div className="open-item-meta">{c.league}</div>
+              <p className="open-item-body">{c.players}</p>
             </div>
           ))}
         </div>

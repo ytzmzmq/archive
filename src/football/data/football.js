@@ -50,6 +50,17 @@ export const FOOTBALL_ARTICLES = [
     metrics: ['24 名（前）矿工', '13 支国家队', '3 位现役沙尔克', '70 分德乙夺冠'],
   },
   {
+    id: 'lower-tier-internationals',
+    title: '五大联赛国低级别职业联赛的本国前国脚盘点',
+    shortTitle: '低级别职业联赛本国前国脚',
+    date: '2026-04-23',
+    tag: '联赛快照 · 职业低级别',
+    themeVariant: 'pitch',
+    summary:
+      '信息收集时间：2026-04-23。梳理英格兰（13人）、意大利（10人）、西班牙（5人）与德国（3人）共 31 名效力于本国二级及以下职业联赛的前成年国脚分布。',
+    metrics: ['31 名本国前国脚', '收集于 2026-04-23', '4 国 / 8 个联赛', '二级联赛 27 人'],
+  },
+  {
     id: 'asia-europe-1',
     title: '亚洲球员旅欧情况调查（1）——乌兹别克斯坦、卡塔尔和中国',
     shortTitle: '亚洲球员旅欧调查（1）',
@@ -445,5 +456,72 @@ export const ASIA_EUROPE_DATA = {
         '徐彬（狼 U21）、王博豪（邓伯什，荷乙）、杜月徵（马贝拉，西协甲）呈现出先在国内联赛坐稳主力后再留洋的新路径。',
       ],
     },
+  ],
+}
+
+// ============================================================================
+// 6. 五大联赛国低级别职业联赛的本国前国脚盘点（信息收集时间：2026-04-23）
+// 备注：原底稿中科尔夏（法丁·戛纳，非职业联赛）与巴列霍（西乙·阿尔瓦塞特，未代表西班牙成年国家队出场）已按统计口径剔除。
+// ============================================================================
+export const LOWER_TIER_DATA = {
+  collectedAt: '2026-04-23',
+  lead: '信息收集时间：2026-04-23。2026 年 2 月沙尔克 04 解约德国前国脚尤尼斯后，德乙的德国前国脚仅剩贝里沙与德姆（科诺赫曾入选但未出场）；4 月莱斯特城降级又联想到温克斯，遂对五大联赛所在国低级别职业联赛效力的本国前成年国脚做一次横向统计。',
+  scopeNote:
+    '收录口径：效力于本国二级及以下职业联赛、且有成年国家队正式出场记录的本国球员（非职业联赛及入选未出场者不计入）。本表为 2026-04-23 当日手动梳理快照，可能存在遗漏。',
+  kpis: [
+    { value: '31', label: '收录本国前国脚（人）' },
+    { value: '4 国', label: '覆盖足协（英/意/西/德）' },
+    { value: '8 个', label: '跨越低级别职业联赛' },
+    { value: '27', label: '二级联赛人数（87.1%）' },
+  ],
+  summaryByCountry: [
+    { country: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', key: '英格兰', total: 13, tier2: 11, tier3: 1, tier4: 1, leagues: '英冠 (11) / 英甲 (1) / 英乙 (1)' },
+    { country: '🇮🇹 意大利', key: '意大利', total: 10, tier2: 9, tier3: 1, tier4: 0, leagues: '意乙 (9) / 意丙 (1)' },
+    { country: '🇪🇸 西班牙', key: '西班牙', total: 5, tier2: 5, tier3: 0, tier4: 0, leagues: '西乙 (5)' },
+    { country: '🇩🇪 德国', key: '德国', total: 3, tier2: 2, tier3: 1, tier4: 0, leagues: '德乙 (2) / 德丙 (1)' },
+  ],
+  players: [
+    // 德国 (3)
+    { country: '德国', flag: '🇩🇪 德国', name: '弗兰德', league: '德丙', tier: '三级联赛', club: '慕尼黑1860' },
+    { country: '德国', flag: '🇩🇪 德国', name: '德姆', league: '德乙', tier: '二级联赛', club: '柏林赫塔' },
+    { country: '德国', flag: '🇩🇪 德国', name: '贝里沙', league: '德乙', tier: '二级联赛', club: '凯泽斯劳滕' },
+    // 西班牙 (5)
+    { country: '西班牙', flag: '🇪🇸 西班牙', name: '海梅-马塔', league: '西乙', tier: '二级联赛', club: '桑坦德竞技' },
+    { country: '西班牙', flag: '🇪🇸 西班牙', name: '比埃拉', league: '西乙', tier: '二级联赛', club: '拉斯帕尔马斯' },
+    { country: '西班牙', flag: '🇪🇸 西班牙', name: '苏索', league: '西乙', tier: '二级联赛', club: '加的斯' },
+    { country: '西班牙', flag: '🇪🇸 西班牙', name: '贝尔纳特', league: '西乙', tier: '二级联赛', club: '埃瓦尔' },
+    { country: '西班牙', flag: '🇪🇸 西班牙', name: '坎帕尼亚', league: '西乙', tier: '二级联赛', club: '休达' },
+    // 意大利 (10)
+    { country: '意大利', flag: '🇮🇹 意大利', name: '奥卡卡', league: '意丙', tier: '三级联赛', club: '拉文纳' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '卡普拉里', league: '意乙', tier: '二级联赛', club: '帕多瓦' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '佩塔尼亚', league: '意乙', tier: '二级联赛', club: '蒙扎' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '因西涅', league: '意乙', tier: '二级联赛', club: '佩斯卡拉' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '克拉尼奥', league: '意乙', tier: '二级联赛', club: '南蒂罗尔' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '韦尔迪', league: '意乙', tier: '二级联赛', club: '南蒂罗尔' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '佩西纳', league: '意乙', tier: '二级联赛', club: '蒙扎' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '库特罗内', league: '意乙', tier: '二级联赛', club: '蒙扎' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '佩莱格里', league: '意乙', tier: '二级联赛', club: '恩波利' },
+    { country: '意大利', flag: '🇮🇹 意大利', name: '埃斯波西托', league: '意乙', tier: '二级联赛', club: '桑普多利亚' },
+    // 英格兰 (13)
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '考迪', league: '英冠', tier: '二级联赛', club: '查尔顿、雷克瑟姆' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '查洛巴', league: '英冠', tier: '二级联赛', club: '谢菲尔德星期三' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '丹尼-英斯', league: '英冠', tier: '二级联赛', club: '谢菲尔德联' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '阿什利-杨', league: '英冠', tier: '二级联赛', club: '伊普斯维奇' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '杰伊-罗德里格斯', league: '英冠', tier: '二级联赛', club: '雷克瑟姆' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '克雷斯维尔', league: '英冠', tier: '二级联赛', club: '斯托克城' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '麦卡锡', league: '英冠', tier: '二级联赛', club: '南安普顿' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '温克斯', league: '英冠', tier: '二级联赛', club: '莱斯特城' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '班福德', league: '英冠', tier: '二级联赛', club: '谢菲尔德联' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '卡尔温-菲利普斯', league: '英冠', tier: '二级联赛', club: '谢菲尔德联' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '哈伍德-贝利斯', league: '英冠', tier: '二级联赛', club: '南安普顿' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '钱伯斯', league: '英甲', tier: '三级联赛', club: '卡迪夫城' },
+    { country: '英格兰', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰', name: '奥斯汀', league: '英乙', tier: '四级联赛', club: '斯文登' },
+  ],
+  multiPlayerClubs: [
+    { club: '蒙扎', league: '意大利 · 意乙', count: 3, players: '佩塔尼亚、佩西纳、库特罗内' },
+    { club: '谢菲尔德联', league: '英格兰 · 英冠', count: 3, players: '丹尼-英斯、班福德、卡尔温-菲利普斯' },
+    { club: '南蒂罗尔', league: '意大利 · 意乙', count: 2, players: '克拉尼奥、韦尔迪' },
+    { club: '南安普顿', league: '英格兰 · 英冠', count: 2, players: '麦卡锡、哈伍德-贝利斯' },
+    { club: '雷克瑟姆', league: '英格兰 · 英冠', count: 2, players: '考迪（查尔顿、雷克瑟姆）、杰伊-罗德里格斯' },
   ],
 }
