@@ -7,6 +7,7 @@ import {
   FOSSILS_DATA,
   GERMANY_DATA,
   LOWER_TIER_DATA,
+  SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
 } from './data/football'
 
@@ -28,6 +29,7 @@ export default function FootballArticle({ articleId, onBack }) {
       {articleId === 'schalke-wc2026' && <SchalkeView meta={meta} onBack={onBack} />}
       {articleId === 'lower-tier-internationals' && <LowerTierView meta={meta} onBack={onBack} />}
       {articleId === 'asia-europe-1' && <AsiaEuropeView meta={meta} onBack={onBack} />}
+      {articleId === 'saudi-non-big4' && <SaudiNonBig4View meta={meta} onBack={onBack} />}
     </div>
   )
 }
@@ -1006,6 +1008,170 @@ function LowerTierView({ meta, onBack }) {
               <p className="open-item-body">{c.players}</p>
             </div>
           ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   7. Saudi Pro League Non-Big-4 Former Top-5 League Players (2025-05-25)
+   ============================================================================ */
+function SaudiNonBig4View({ meta, onBack }) {
+  const [clubFilter, setClubFilter] = useState('全部')
+  const [capFilter, setCapFilter] = useState('ALL')
+  const [sortBy, setSortBy] = useState('default')
+  const [query, setQuery] = useState('')
+
+  const clubNames = useMemo(
+    () => ['全部', ...Array.from(new Set(SAUDI_NON_BIG4_DATA.players.map((p) => p.club)))],
+    []
+  )
+
+  const clubSummary = useMemo(() => {
+    const map = new Map()
+    for (const p of SAUDI_NON_BIG4_DATA.players) {
+      if (!map.has(p.club)) {
+        map.set(p.club, { club: p.club, count: 0, maxVal: 0, maxLabel: '', maxPlayer: '', names: [] })
+      }
+      const entry = map.get(p.club)
+      entry.count += 1
+      entry.names.push(p.name)
+      if (p.peakValue > entry.maxVal) {
+        entry.maxVal = p.peakValue
+        entry.maxLabel = p.peakLabel
+        entry.maxPlayer = p.name
+      }
+    }
+    return Array.from(map.values())
+  }, [])
+
+  const filtered = useMemo(() => {
+    const list = SAUDI_NON_BIG4_DATA.players.filter((p) => {
+      if (clubFilter !== '全部' && p.club !== clubFilter) return false
+      if (capFilter === 'YES' && p.nationalTeam === '无') return false
+      if (capFilter === 'NO' && p.nationalTeam !== '无') return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.club.toLowerCase().includes(q) ||
+          p.formerClubs.toLowerCase().includes(q) ||
+          p.nationalTeam.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+    if (sortBy === 'peak') {
+      return [...list].sort((a, b) => b.peakValue - a.peakValue)
+    }
+    return list
+  }, [clubFilter, capFilter, sortBy, query])
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={SAUDI_NON_BIG4_DATA.lead} kpis={SAUDI_NON_BIG4_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>14 支球队分布汇总（收集时间：{SAUDI_NON_BIG4_DATA.collectedAt}）</h3>
+          <span className="section-bar-meta">SNAPSHOT · {SAUDI_NON_BIG4_DATA.collectedAt}</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球队</th>
+                <th className="num">收录人数</th>
+                <th className="num">队内最高历史身价</th>
+                <th>收录球员</th>
+              </tr>
+            </thead>
+            <tbody>
+              {clubSummary.map((c) => (
+                <tr key={c.club}>
+                  <td><strong>{c.club}</strong></td>
+                  <td className="num"><strong>{c.count}</strong></td>
+                  <td className="num">€{c.maxLabel}（{c.maxPlayer}）</td>
+                  <td style={{ color: 'var(--muted)', fontSize: 13 }}>{c.names.join('、')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>前五大联赛球员明细表（当前显示 {filtered.length} 人）</h3>
+          <span className="section-bar-meta">信息收集时间：{SAUDI_NON_BIG4_DATA.collectedAt}</span>
+        </div>
+
+        <div className="toolbar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+          <div className="tab-group">
+            {clubNames.map((c) => (
+              <button
+                key={c}
+                className={`tab-btn ${clubFilter === c ? 'active' : ''}`}
+                onClick={() => setClubFilter(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="tab-group">
+              {[
+                { id: 'ALL', label: '全部球员' },
+                { id: 'YES', label: '有国家队经历 (41)' },
+                { id: 'NO', label: '无国家队经历 (9)' },
+              ].map((o) => (
+                <button
+                  key={o.id}
+                  className={`tab-btn ${capFilter === o.id ? 'active' : ''}`}
+                  onClick={() => setCapFilter(o.id)}
+                >
+                  {o.label}
+                </button>
+              ))}
+              <button className={`tab-btn ${sortBy === 'default' ? 'active' : ''}`} onClick={() => setSortBy('default')}>
+                按球队顺序
+              </button>
+              <button className={`tab-btn ${sortBy === 'peak' ? 'active' : ''}`} onClick={() => setSortBy('peak')}>
+                按最高身价
+              </button>
+            </div>
+            <div className="search-box">
+              <Search size={14} />
+              <input
+                placeholder="检索球员 / 球队 / 前东家 / 国家队..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球队</th>
+                <th>球员</th>
+                <th className="num">最高身价（欧元）</th>
+                <th>前球队（五大联赛）</th>
+                <th>国家队</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p) => (
+                <tr key={`${p.club}-${p.name}`}>
+                  <td><strong>{p.club}</strong></td>
+                  <td><strong>{p.name}</strong></td>
+                  <td className="num">{p.peakLabel}</td>
+                  <td style={{ color: 'var(--muted)' }}>{p.formerClubs}</td>
+                  <td>{p.nationalTeam}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </>

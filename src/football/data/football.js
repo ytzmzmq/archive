@@ -72,6 +72,17 @@ export const FOOTBALL_ARTICLES = [
       '信息收集时间：2026-02-08。汇总乌兹别克斯坦（14人）、卡塔尔（13人）与中国（18人）共 45 名旅欧球员的俱乐部、联赛层级与国家队履历分布。',
     metrics: ['45 名旅欧球员', '收集于 2026-02-08', '3 级国脚分类', '乌 / 卡 / 中'],
   },
+  {
+    id: 'saudi-non-big4',
+    title: '沙特联四大豪门外的前五大联赛球员整理',
+    shortTitle: '沙特联非四强前五大联赛球员',
+    date: '2025-05-25',
+    tag: '联赛快照 · 沙特联',
+    themeVariant: 'pitch',
+    summary:
+      '信息收集时间：2025-05-25。统计沙特联四大豪门以外的全部 14 支球队，每支球队均拥有前五大联赛球员，共收录 50 人及其历史最高身价、前东家与国家队履历。',
+    metrics: ['14 支全覆盖', '50 名球员', '收集于 2025-05-25', '最高 €7,500万'],
+  },
 ]
 
 // ============================================================================
@@ -523,5 +534,85 @@ export const LOWER_TIER_DATA = {
     { club: '南蒂罗尔', league: '意大利 · 意乙', count: 2, players: '克拉尼奥、韦尔迪' },
     { club: '南安普顿', league: '英格兰 · 英冠', count: 2, players: '麦卡锡、哈伍德-贝利斯' },
     { club: '雷克瑟姆', league: '英格兰 · 英冠', count: 2, players: '考迪（查尔顿、雷克瑟姆）、杰伊-罗德里格斯' },
+  ],
+}
+
+// ============================================================================
+// 7. 沙特联四大豪门外的前五大联赛球员整理（信息收集时间：2025-05-25）
+// ============================================================================
+export const SAUDI_NON_BIG4_DATA = {
+  collectedAt: '2025-05-25',
+  lead: '信息收集时间：2025-05-25。整理 2024-25 赛季沙特联除四大豪门（利雅得新月、利雅得胜利、吉达联合、吉达国民）以外其余 14 支球队中的前五大联赛球员：14 支球队无一空白，每支球队均至少拥有 1 名曾效力五大联赛的球员，合计收录 50 人。',
+  kpis: [
+    { value: '14 队', label: '非四大豪门球队全覆盖' },
+    { value: '50', label: '收录前五大联赛球员（人）' },
+    { value: '€7,500万', label: '最高历史身价（奥巴梅扬）' },
+    { value: '41', label: '具成年国家队经历（82.0%）' },
+  ],
+  players: [
+    // 卡迪西亚 (4)
+    { club: '卡迪西亚', name: '奥巴梅扬', peakValue: 7500, peakLabel: '7500万', formerClubs: '多特蒙德、阿森纳、巴塞罗那、切尔西、马赛', nationalTeam: '加蓬' },
+    { club: '卡迪西亚', name: '南德斯', peakValue: 2600, peakLabel: '2600万', formerClubs: '卡利亚里', nationalTeam: '乌拉圭' },
+    { club: '卡迪西亚', name: '纳乔', peakValue: 3500, peakLabel: '3500万', formerClubs: '皇家马德里', nationalTeam: '西班牙' },
+    { club: '卡迪西亚', name: '卡斯特尔斯', peakValue: 1400, peakLabel: '1400万', formerClubs: '沃尔夫斯堡、霍芬海姆', nationalTeam: '比利时' },
+    // 利雅得青年 (5)
+    { club: '利雅得青年', name: '波登斯', peakValue: 2500, peakLabel: '2500万', formerClubs: '狼', nationalTeam: '葡萄牙（1场）' },
+    { club: '利雅得青年', name: '博纳文图拉', peakValue: 2400, peakLabel: '2400万', formerClubs: 'AC米兰、亚特兰大、佛罗伦萨', nationalTeam: '意大利' },
+    { club: '利雅得青年', name: '卡拉斯科', peakValue: 4000, peakLabel: '4000万', formerClubs: '马德里竞技、摩纳哥', nationalTeam: '比利时' },
+    { club: '利雅得青年', name: '卡马拉', peakValue: 750, peakLabel: '750万', formerClubs: '雷恩', nationalTeam: '芬兰' },
+    { club: '利雅得青年', name: '赫特', peakValue: 1500, peakLabel: '1500万', formerClubs: '南安普顿、拉齐奥', nationalTeam: '荷兰（6场）' },
+    // 达曼协作 (7)
+    { club: '达曼协作', name: '穆萨-登贝莱', peakValue: 5000, peakLabel: '5000万', formerClubs: '里昂、马德里竞技', nationalTeam: '无' },
+    { club: '达曼协作', name: '埃卡姆比', peakValue: 1750, peakLabel: '1750万', formerClubs: '里昂、比利亚雷亚尔、雷恩', nationalTeam: '喀麦隆' },
+    { club: '达曼协作', name: '若昂-科斯塔', peakValue: 250, peakLabel: '250万', formerClubs: '罗马', nationalTeam: '无' },
+    { club: '达曼协作', name: '格雷', peakValue: 2200, peakLabel: '2200万', formerClubs: '埃弗顿、莱斯特城、勒沃库森', nationalTeam: '牙买加' },
+    { club: '达曼协作', name: '维纳尔杜姆', peakValue: 5000, peakLabel: '5000万', formerClubs: '利物浦、巴黎圣日耳曼、纽卡斯尔、罗马', nationalTeam: '荷兰' },
+    { club: '达曼协作', name: '梅德兰', peakValue: 500, peakLabel: '500万', formerClubs: '瓦伦西亚、皇家马德里、阿拉维斯、巴列卡诺、赫塔菲', nationalTeam: '无' },
+    { club: '达曼协作', name: '罗达克', peakValue: 600, peakLabel: '600万', formerClubs: '富勒姆', nationalTeam: '斯洛伐克' },
+    // 布赖代合作 (5)
+    { club: '布赖代合作', name: '穆萨-巴罗', peakValue: 2000, peakLabel: '2000万', formerClubs: '博洛尼亚、亚特兰大', nationalTeam: '冈比亚' },
+    { club: '布赖代合作', name: '罗赫尔-马丁内斯', peakValue: 500, peakLabel: '500万', formerClubs: '比利亚雷亚尔', nationalTeam: '哥伦比亚' },
+    { club: '布赖代合作', name: '萨比里', peakValue: 400, peakLabel: '400万', formerClubs: '桑普多利亚、帕德博恩、哈德斯菲尔德', nationalTeam: '摩洛哥' },
+    { club: '布赖代合作', name: '法伊尔', peakValue: 450, peakLabel: '450万', formerClubs: '卡昂、赫塔菲、拉科鲁尼亚', nationalTeam: '摩洛哥' },
+    { club: '布赖代合作', name: '吉罗托', peakValue: 500, peakLabel: '500万', formerClubs: '南特', nationalTeam: '无' },
+    // 利雅得体育 (2)
+    { club: '利雅得体育', name: '塞莱曼尼', peakValue: 350, peakLabel: '350万', formerClubs: '洛里昂', nationalTeam: '科摩罗' },
+    { club: '利雅得体育', name: '罗科', peakValue: 300, peakLabel: '300万', formerClubs: '西班牙人、埃尔切', nationalTeam: '智利' },
+    // 塞哈特海湾 (1)
+    { club: '塞哈特海湾', name: '蒂塞兰', peakValue: 750, peakLabel: '750万', formerClubs: '沃尔夫斯堡、因戈尔施塔特、摩纳哥、图卢兹', nationalTeam: '民主刚果' },
+    // 拉斯永恒 (5)
+    { club: '拉斯永恒', name: '毛利达', peakValue: 900, peakLabel: '900万', formerClubs: '尼斯、里昂、柏林赫塔、兰斯', nationalTeam: '科摩罗' },
+    { club: '拉斯永恒', name: '科利亚多', peakValue: 500, peakLabel: '500万', formerClubs: '巴塞罗那、埃尔切、格拉纳达', nationalTeam: '无' },
+    { club: '拉斯永恒', name: '恩-多拉姆', peakValue: 600, peakLabel: '600万', formerClubs: '摩纳哥、梅斯', nationalTeam: '无' },
+    { club: '拉斯永恒', name: '埃孔', peakValue: 500, peakLabel: '500万', formerClubs: '乌迪内斯、沃特福德、萨勒尼塔纳', nationalTeam: '尼日利亚' },
+    { club: '拉斯永恒', name: '真贝尔', peakValue: 150, peakLabel: '150万', formerClubs: '萨勒尼塔纳、罗马、佩斯卡拉、卡塔尼亚', nationalTeam: '斯洛伐克' },
+    // 哈萨征服 (2)
+    { club: '哈萨征服', name: '巴尔加斯', peakValue: 1100, peakLabel: '1100万', formerClubs: '西班牙人', nationalTeam: '阿根廷（2场）' },
+    { club: '哈萨征服', name: '优素福', peakValue: 800, peakLabel: '800万', formerClubs: '圣埃蒂安、波尔多', nationalTeam: '科摩罗' },
+    // 费哈 (3)
+    { club: '费哈', name: '奥涅库鲁', peakValue: 1300, peakLabel: '1300万', formerClubs: '摩纳哥', nationalTeam: '尼日利亚' },
+    { club: '费哈', name: '波苏埃洛', peakValue: 1200, peakLabel: '1200万', formerClubs: '巴列卡诺、斯旺西、皇家贝蒂斯', nationalTeam: '无' },
+    { club: '费哈', name: '斯莫林', peakValue: 2000, peakLabel: '2000万', formerClubs: '曼联、罗马、富勒姆', nationalTeam: '英格兰' },
+    // 达马克 (3)
+    { club: '达马克', name: '恩库杜', peakValue: 800, peakLabel: '800万', formerClubs: '热刺、马赛、伯恩利、摩纳哥、南特', nationalTeam: '喀麦隆' },
+    { club: '达马克', name: '哈比卜-迪亚洛', peakValue: 1800, peakLabel: '1800万', formerClubs: '斯特拉斯堡、梅斯', nationalTeam: '塞内加尔' },
+    { club: '达马克', name: '塞赛', peakValue: 300, peakLabel: '300万', formerClubs: '莱切', nationalTeam: '冈比亚' },
+    // 麦加统一 (2)
+    { club: '麦加统一', name: '伊哈洛', peakValue: 1200, peakLabel: '1200万', formerClubs: '沃特福德、曼联、格拉纳达、切塞纳、乌迪内斯', nationalTeam: '尼日利亚' },
+    { club: '麦加统一', name: '亚米克', peakValue: 200, peakLabel: '200万', formerClubs: '热那亚、巴拉多利德', nationalTeam: '摩洛哥' },
+    // 阿科多 (3)
+    { club: '阿科多', name: '易卜拉希马-科内', peakValue: 450, peakLabel: '450万', formerClubs: '洛里昂、阿尔梅里亚', nationalTeam: '马里' },
+    { club: '阿科多', name: '穆索纳', peakValue: 250, peakLabel: '250万', formerClubs: '霍芬海姆、奥格斯堡', nationalTeam: '津巴布韦' },
+    { club: '阿科多', name: '佩特罗斯', peakValue: 500, peakLabel: '500万', formerClubs: '皇家贝蒂斯', nationalTeam: '无' },
+    // 塞卡凯阿拉伯 (4)
+    { club: '塞卡凯阿拉伯', name: '特略', peakValue: 1200, peakLabel: '1200万', formerClubs: '巴塞罗那、皇家贝蒂斯、佛罗伦萨', nationalTeam: '西班牙（1场）' },
+    { club: '塞卡凯阿拉伯', name: '古德蒙德松', peakValue: 1000, peakLabel: '1000万', formerClubs: '伯恩利', nationalTeam: '冰岛' },
+    { club: '塞卡凯阿拉伯', name: '塞里', peakValue: 3500, peakLabel: '3500万', formerClubs: '尼斯、富勒姆、波尔多', nationalTeam: '科特迪瓦' },
+    { club: '塞卡凯阿拉伯', name: '祖马', peakValue: 3500, peakLabel: '3500万', formerClubs: '切尔西、西汉姆、斯托克城、埃弗顿、圣埃蒂安', nationalTeam: '法国' },
+    // 布赖代先锋 (4)
+    { club: '布赖代先锋', name: '阿贝德', peakValue: 250, peakLabel: '250万', formerClubs: '南特、第戎、纽卡斯尔', nationalTeam: '阿尔及利亚' },
+    { club: '布赖代先锋', name: '诺曼', peakValue: 1300, peakLabel: '1300万', formerClubs: '诺维奇', nationalTeam: '挪威' },
+    { club: '布赖代先锋', name: '奥马尔-冈萨雷斯', peakValue: 250, peakLabel: '250万', formerClubs: '阿雅克肖', nationalTeam: '喀麦隆' },
+    { club: '布赖代先锋', name: '安德烈-莫雷拉', peakValue: 120, peakLabel: '120万', formerClubs: '阿斯顿维拉', nationalTeam: '无' },
   ],
 }
