@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实验动物刷题助手（电脑版）· 使用说明</title>
+<style>
+  body { font-family:-apple-system,"Microsoft YaHei","Segoe UI",sans-serif; max-width:860px; margin:28px auto; padding:0 20px 40px; color:#1f2328; line-height:1.75; background:#f6f8fa; }
+  .wrap { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:28px 34px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  h1 { margin-top:0; font-size:24px; border-bottom:2px solid #eaeef2; padding-bottom:10px; }
+  h2 { font-size:18px; color:#0969da; margin-top:24px; }
+  .ai-box { background:#f0f7ff; border:1px solid #9ecbff; border-radius:10px; padding:16px 18px; margin:14px 0 22px; }
+  .ai-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; flex-wrap:wrap; }
+  .ai-title { font-weight:700; font-size:16px; color:#0550ae; }
+  .copy-btn { background:#0969da; color:#fff; border:none; border-radius:6px; padding:7px 14px; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .copy-btn:hover { background:#0757ba; }
+  .copy-btn.done { background:#1a7f37; }
+  pre.prompt { background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:12px 14px; margin:8px 0 0; white-space:pre-wrap; word-break:break-word; font-family:Consolas,"Microsoft YaHei",monospace; font-size:13.5px; line-height:1.65; color:#24292f; }
+  .step { background:#f6f8fa; border-left:4px solid #0969da; padding:10px 14px; border-radius:6px; margin:10px 0; }
+  code { background:#eff1f3; padding:2px 6px; border-radius:4px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:14.5px; }
+  th, td { border:1px solid #d0d7de; padding:8px 10px; text-align:left; }
+  th { background:#f6f8fa; }
+  .warn { background:#fff8e6; border-left:4px solid #d29922; padding:10px 14px; border-radius:6px; margin-top:16px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>实验动物刷题助手（电脑版）· 2 分钟上手指南</h1>
+  <p>适用平台：Windows / macOS 电脑端 Anki（推荐 Anki 23.10 及以上版本，免费下载：<a href="https://apps.ankiweb.net/" target="_blank">apps.ankiweb.net</a>）</p>
+
+  <div class="ai-box">
+    <div class="ai-head">
+      <div class="ai-title">🤖 方式 A（推荐懒人）：让 AI 助手帮你一键自动安装</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">一键复制提示词</button>
+    </div>
+    <div style="font-size:13.5px;color:#57606a">如果你电脑装了 <b>Claude Code / Antigravity / Cursor / Codex</b> 等本地 AI 助手，直接在本文件夹打开它并发送下面这段话，AI 会自动帮你装好 Anki、插件和题库：</div>
+    <pre class="prompt" id="aiPrompt">我下载了「实验动物刷题助手（电脑版）」文件夹（就在当前目录或你看到的这个文件夹里），里面包含 `动物实验刷题助手.ankiaddon` 和 `动物实验考试-纯净题库.apkg`。请帮我完成电脑端 Anki 的全自动安装与配置：
+
+1. 检查本机是否已安装电脑端 Anki（Windows 常见路径如 `%LOCALAPPDATA%\Programs\Anki` 或 `C:\Program Files\Anki`；macOS 为 `/Applications/Anki.app`）。如果没装，请帮我下载并安装稳定版 Anki（注意：Windows 11 若新版 26.x 启动闪退，请改用 Qt5 版或 24.11 稳定版）。
+2. 先确认 Anki 未运行，然后把当前目录下的 `动物实验刷题助手.ankiaddon`（本质是 zip）解压安装到 Anki 的插件目录 `addons21/animal_exp_assistant/`（Windows 在 `%APPDATA%\Anki2\addons21\animal_exp_assistant`，macOS 在 `~/Library/Application Support/Anki2/addons21/animal_exp_assistant`），不要改动我原有的其他牌组或插件。
+3. 启动 Anki，并帮我打开/导入当前目录下的 `动物实验考试-纯净题库.apkg`（如不能静默导入，请直接调起 Anki 打开该 `.apkg` 文件，我点一下确认即可）。
+4. 完成后告诉我安装路径、是否成功启动，并提醒我在 Anki 顶部菜单点「实验动物刷题 → 备考计划向导」设置考试天数。</pre>
+  </div>
+
+  <h2>方式 B（手动安装）：三步搞定</h2>
+  <div class="step"><b>第 1 步：</b>安装并打开电脑端 Anki（已有 Anki 可跳过）。</div>
+  <div class="step"><b>第 2 步：</b>双击本文件夹中的 <code>动物实验刷题助手.ankiaddon</code> 安装插件，然后<b>重启 Anki</b>。<br><span style="color:#57606a;font-size:13.5px">若双击没反应：在 Anki 顶部点「工具 → 插件 → 从文件安装」，选中该文件即可。</span></div>
+  <div class="step"><b>第 3 步：</b>双击 <code>动物实验考试-纯净题库.apkg</code> 导入全量 1792 题（判断 734 / 单选 675 / 多选 383，每题均带解析）。</div>
+
+  <h2>二、日常刷题流程</h2>
+  <ol>
+    <li><b>首次设定计划</b>：点 Anki 顶部菜单 <b>实验动物刷题 → 🎯 备考计划向导</b>，填入距考试天数，一键开启 FSRS 并自动按比例分配每日新题配额。</li>
+    <li><b>开始刷题</b>：直接点主牌组 <b>动物实验考试</b>。<b>请用鼠标点选选项</b>（判断点 √/×，单选点即判，多选勾选后点「确认作答」），系统会自动判定对错并收集错题。</li>
+    <li><b>底部 4 档自评</b>：<code>1 不会</code>（选错/没印象）｜<code>2 不熟</code>（吃力）｜<code>3 熟悉</code>（正常答出，最常用）｜<code>4 掌握</code>（一眼秒答）。</li>
+    <li><b>一键错题与专项</b>：在顶部菜单 <b>实验动物刷题</b> 中可一键刷「常错题（错 ≥2 次）」「高危顽题（错 ≥3 次）」「曾错选」「11 个主题专项」，无需手动重建筛选牌组。</li>
+    <li><b>复盘与考前速查</b>：顶部菜单内置 <b>📊 学习进度与复盘报告</b>（区分首答/复答正确率与主题弱项）和 <b>📖 考前专题速查手册（7 篇）</b>；考前可配合本目录里的 <code>实验动物数值速查表.docx</code> 打印速背。</li>
+  </ol>
+
+  <h2>三、使用说明与快捷键</h2>
+  <p style="margin:6px 0 8px;color:#57606a;font-size:14px">在 Anki 顶部菜单点击 <b>实验动物刷题 → ❓ 使用说明与快捷键</b> 也可随时弹窗查看。</p>
+  <h3 style="font-size:15.5px;margin:12px 0 6px">1. 底部 4 个自评按钮</h3>
+  <table>
+    <thead><tr><th style="width:90px">按钮</th><th style="width:90px">快捷键</th><th>什么时候按</th></tr></thead>
+    <tbody>
+      <tr><td><b>不会</b></td><td><code>1</code></td><td>选错了、完全没印象或蒙对的（当天重出）</td></tr>
+      <tr><td><b>不熟</b></td><td><code>2</code></td><td>想起来很吃力、犹豫了（短间隔复习）</td></tr>
+      <tr><td><b>熟悉</b></td><td><code>3</code></td><td>正常答出（最常用，按 FSRS 科学排程）</td></tr>
+      <tr><td><b>掌握</b></td><td><code>4</code></td><td>一眼秒答、非常确定（拉长间隔）</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:15.5px;margin:14px 0 6px">2. 常用刷题快捷键</h3>
+  <table>
+    <thead><tr><th style="width:200px">快捷键</th><th>功能说明</th></tr></thead>
+    <tbody>
+      <tr><td><b>鼠标点击选项</b></td><td><b>推荐</b>：判断点 √/×、单选点即判、多选勾选后点「确认作答」（会记录错选选项）</td></tr>
+      <tr><td><code>1</code> / <code>2</code> / <code>3</code> / <code>4</code></td><td>自评「不会 / 不熟 / 熟悉 / 掌握」（自动评级倒计时期间可随时覆盖）</td></tr>
+      <tr><td><code>Space</code> / <code>Enter</code></td><td>题面直接翻看答案（不记录选项）；答案面按默认「熟悉(3)」提交并切下一题</td></tr>
+      <tr><td><code>Ctrl+Z</code>（macOS：<code>⌘+Z</code>）</td><td>撤销上一题的评级（误点救急）</td></tr>
+      <tr><td><code>*</code></td><td>标记重点题（打 <code>marked</code> 标签，可在菜单「⭐ 刷标记与顽题」集中回刷）</td></tr>
+      <tr><td><code>Ctrl+1～7</code>（macOS：<code>⌘+1～7</code>）</td><td>给当前题添加颜色旗标（红/橙/绿/蓝等）</td></tr>
+      <tr><td><code>@</code> / <code>!</code></td><td><code>@</code> 搁置到明天再复习；<code>!</code> 暂停该题不再出现</td></tr>
+      <tr><td><code>E</code></td><td>编辑当前题目或补充个人笔记</td></tr>
+      <tr><td><code>B</code> / <code>D</code> / <code>T</code></td><td><code>B</code> 打开浏览检索（如 <code>tag:常错</code>）；<code>D</code> 返回牌组列表；<code>T</code> 查看原生统计曲线</td></tr>
+    </tbody>
+  </table>
+
+  <div class="step" style="margin-top:14px">
+    <b>关于「智能自动评级」（可选开关）：</b>在顶部菜单 <b>实验动物刷题 → 🤖 智能自动评级</b> 可随时开启/关闭（默认关闭）。开启后每道题<b>第一次见到仍由你自己按</b>；之后再遇到，系统按「初次评级 + 历史准确率 + 连对次数」倒计时自动评级（按 <code>Space</code> 按默认键提交，按 <code>1/2/3/4</code> 随时覆盖）。
+  </div>
+
+  <h2>四、文件清单</h2>
+  <table>
+    <thead><tr><th>文件名</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>动物实验刷题助手.ankiaddon</code></td><td>一体化电脑端插件（点选判分、自动错题本、计划向导、复盘报告、专题速查、可选自动评级）</td></tr>
+      <tr><td><code>动物实验考试-纯净题库.apkg</code></td><td>纯净无历史记录的 1792 题全量题库包（含逐题解析与易混辨析）</td></tr>
+      <tr><td><code>实验动物数值速查表.docx</code></td><td>A4 三页 9 表数值速查表，适合考前打印速览</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <b>常见问题与声明：</b><br>
+    • 若个别 Windows 11 电脑安装最新 Anki 启动闪退，请在 Anki 官网改下 <b>Qt5 版</b> 或 <b>24.06 / 24.11</b> 稳定版。<br>
+    • 内置解析与专题速记仅供备考辅助，涉及生物安全、麻醉剂量及争议题（解析中已标注），请以官方教材与最新国标为准。
+  </div>
+</div>
+<script>
+function copyPrompt() {
+  var text = document.getElementById('aiPrompt').textContent;
+  var btn = document.getElementById('copyBtn');
+  function ok() {
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('done');
+    setTimeout(function() { btn.textContent = '一键复制提示词'; btn.classList.remove('done'); }, 2200);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else {
+    fallback();
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+}
+</script>
+</body>
+</html>

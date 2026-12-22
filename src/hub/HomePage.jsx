@@ -1,6 +1,7 @@
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { FOOTBALL_ARTICLES } from '../football/data/football'
 import { WEIQI_ARTICLES } from '../weiqi/data/weiqi'
+import { TOOLS_CATALOG, TOTAL_TOOL_GUIDES } from '../tools/data/tools'
 import WEEKLY_ISSUES from '../weekly/data/weekly.json'
 
 const GITHUB_REPOS = [
@@ -38,7 +39,20 @@ export default function HomePage({ onNavigate }) {
   const schalke = byId('schalke-wc2026')
   const fossils = byId('wc2026-fossils')
 
+  const latestTool = TOOLS_CATALOG[0]
+
   const featured = [
+    ...(latestTool
+      ? [
+          {
+            cat: '工具 · 开源下载',
+            date: latestTool.date,
+            title: latestTool.name,
+            sub: latestTool.summary,
+            route: `/tools/${latestTool.id}`,
+          },
+        ]
+      : []),
     ...(latestWeekly
       ? [
           {
@@ -143,6 +157,10 @@ export default function HomePage({ onNavigate }) {
             <span>围棋理论与历史榜</span>
             <strong>{WEIQI_ARTICLES.length} 篇 / 4,700 条 Elo</strong>
           </div>
+          <div className="hub-colophon-row">
+            <span>开源工具与速查</span>
+            <strong>{TOOLS_CATALOG.length} 款 / {TOTAL_TOOL_GUIDES} 篇手册</strong>
+          </div>
         </aside>
       </section>
 
@@ -191,6 +209,22 @@ export default function HomePage({ onNavigate }) {
           </div>
           <div className="channel-action">
             <span>OPEN NOTES</span>
+            <ArrowRight size={15} />
+          </div>
+        </button>
+
+        <button className="channel-col" onClick={() => onNavigate('/tools')}>
+          <div>
+            <div className="channel-rule" style={{ background: '#1d4e68' }} />
+            <div className="channel-num">04</div>
+            <div className="channel-theme-label">OPEN SOURCE TOOLS · 工具发布</div>
+            <h2 className="channel-title">开源工具</h2>
+            <p className="channel-desc">
+              收录个人开发并开源的学习辅助与效率工具，提供功能说明、配套速查手册与完整安装包下载。
+            </p>
+          </div>
+          <div className="channel-action">
+            <span>EXPLORE TOOLS</span>
             <ArrowRight size={15} />
           </div>
         </button>

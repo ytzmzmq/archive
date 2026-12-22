@@ -12,8 +12,11 @@ src/
   football/     # 足球数据档案（FootballIndex, FootballArticle, SciCharts, data/football.js）
   weekly/       # 周报汇总（WeeklyPage, data/weekly.json）
   weiqi/        # 围棋理论与GoRatings历史榜（WeiqiPage, GoRatingsExplorer, data/weiqi.js）
+  tools/        # 开源工具目录与详情（ToolsIndex, ToolsPage, ToolMarkdown, data/tools.js, data/animalExpGuides.js）
   App.jsx       # 真实路径 + 兼容旧Hash双轨路由、动态title/description
   index.css     # 全局编辑部设计系统（零底色框）
+public/
+  downloads/    # 开源工具静态分发包（经脱敏核验）
 scripts/
   sync-weekly.mjs   # prebuild：从 .env.local 的 WEEKLY_SOURCE_DIR 同步周报
   generate-seo.mjs  # postbuild：预渲染全部独立HTML页 + robots.txt + sitemap.xml + llms.txt / llms-full.txt
@@ -22,7 +25,7 @@ local-data/         # 仅本地保留的原始抓取JSON/CSV与外部平台草�
 
 - **线上地址**：`https://ytzmzmq.github.io/archive/`（推送 `main` 后由 `.github/workflows/deploy.yml` 自动部署）。
 - **固定保留标签（`index.html`）**：Cloudflare Web Analytics、Bing 站长验证（`msvalidate.01`）、Google Search Console 验证（`google-site-verification`）。
-- **首页外链约束**：开源仓库仅关联 `WorldCup_Player_Club_Experience` 与 `goratings_history_data`；站外主页保留知乎与哔哩哔哩个人主页。
+- **首页外链约束**：开源仓库仅关联 `WorldCup_Player_Club_Experience` 与 `goratings_history_data`；站外主页保留知乎与哔哩哔哩个人主页；独立开源工具（如 `实验动物刷题助手`）由站内 `开源工具` 栏目托管介绍、速查手册与脱敏下载包。
 
 ---
 

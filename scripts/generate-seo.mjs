@@ -23,6 +23,7 @@ import {
   SCHALKE_DATA,
 } from '../src/football/data/football.js'
 import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from '../src/weiqi/data/weiqi.js'
+import { TOOLS_CATALOG } from '../src/tools/data/tools.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -428,7 +429,78 @@ for (const art of sortedArticles) {
   )
 }
 
-// 6. robots.txt
+// 6. Open Source Tools (dist/tools/index.html & dist/tools/<id>/index.html)
+{
+  const primaryTool = TOOLS_CATALOG[0]
+  const renderToolBody = (tool) => `<main><h1>${escHtml(tool.name)}</h1><p>${escHtml(tool.summary)}</p><h2>文件下载清单</h2>${renderHtmlTable(
+    ['文件名', '用途', '大小', '说明'],
+    [
+      [tool.bundle.file, '完整压缩包', tool.bundle.size, tool.bundle.desc],
+      ...tool.files.map((f) => [f.file, f.role, f.size, f.desc]),
+    ]
+  )}<h2>核心功能</h2>${renderHtmlTable(
+    ['模块', '说明'],
+    tool.features.map((feat) => [feat.module, feat.desc])
+  )}<h2>考前专题速查手册（${tool.guides.length}篇）</h2><ul>${tool.guides
+    .map((g) => `<li><strong>${escHtml(g.title)}</strong>：${escHtml(g.summary)}</li>`)
+    .join('')}</ul></main>`
+
+  const toolsIndexUrl = `${SITE_URL}/tools/`
+  const toolsIndexBody = `<main><h1>开源工具与配套资料</h1><p>收录个人开发并开源的学习辅助与效率工具，提供功能说明、配套速查手册与完整安装包下载。</p><ul>${TOOLS_CATALOG.map(
+    (t) =>
+      `<li><a href="${SITE_URL}/tools/${t.id}/">${escHtml(t.name)}</a>（${t.date}，${escHtml(t.version)}）：${escHtml(t.summary)}</li>`
+  ).join('')}</ul></main>`
+  sitemapUrls.push({ loc: toolsIndexUrl, lastmod: primaryTool.date, priority: '0.85' })
+  writeOut(
+    'tools/index.html',
+    buildPageHtml({
+      relDepth: 1,
+      title: `开源工具 | ${SITE_NAME}`,
+      description: '收录个人开发并开源的学习辅助与效率工具，提供功能说明、配套速查手册与完整安装包下载。',
+      canonicalUrl: toolsIndexUrl,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: `开源工具 | ${SITE_NAME}`,
+        url: toolsIndexUrl,
+        inLanguage: 'zh-CN',
+      },
+      bodyHtml: toolsIndexBody,
+    })
+  )
+
+  for (const tool of TOOLS_CATALOG) {
+    const toolUrl = `${SITE_URL}/tools/${tool.id}/`
+    sitemapUrls.push({ loc: toolUrl, lastmod: tool.date, priority: '0.85' })
+    writeOut(
+      `tools/${tool.id}/index.html`,
+      buildPageHtml({
+        relDepth: 2,
+        title: `${tool.name} · 开源工具 | ${SITE_NAME}`,
+        description: tool.summary,
+        canonicalUrl: toolUrl,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: tool.name,
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: tool.platform,
+          softwareVersion: tool.version,
+          description: tool.summary,
+          url: toolUrl,
+          downloadUrl: `${SITE_URL}/downloads/${tool.id}/${encodeURIComponent(tool.bundle.file)}`,
+          fileSize: tool.bundle.size,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+          author: { '@type': 'Person', name: AUTHOR },
+          inLanguage: 'zh-CN',
+        },
+        bodyHtml: renderToolBody(tool),
+      })
+    )
+  }
+}
+
+// 7. robots.txt
 const robotsTxt = [
   'User-agent: *',
   'Allow: /',
@@ -489,6 +561,12 @@ const llmsTxt = [
   '',
   '## 科研与财经周报',
   `- [周报汇总](${SITE_URL}/weekly/): 共${WEEKLY_ISSUES.length}期，最新一期：${WEEKLY_ISSUES[0]?.title || ''}（${WEEKLY_ISSUES[0]?.date || ''}）。`,
+  '',
+  '## 开源工具（Open Source Tools）',
+  ...TOOLS_CATALOG.map(
+    (t) =>
+      `- [${t.name}](${SITE_URL}/tools/${t.id}/) (${t.date}): ${t.summary} 完整包下载：${SITE_URL}/downloads/${t.id}/${encodeURIComponent(t.bundle.file)}`
+  ),
   '',
   '## 关联开源仓库与作者主页',
   '- [WorldCup_Player_Club_Experience](https://github.com/ytzmzmq/WorldCup_Player_Club_Experience): 2026 FIFA世界杯48队1,245名球员俱乐部履历库',
@@ -552,6 +630,28 @@ llmsFullParts.push('')
 for (const w of WEEKLY_ISSUES) {
   llmsFullParts.push(`### ${w.title}（${w.date}）`)
   llmsFullParts.push(w.summary || '')
+  llmsFullParts.push('')
+}
+
+llmsFullParts.push('---', '', '## 四、开源工具', '')
+for (const tool of TOOLS_CATALOG) {
+  llmsFullParts.push(`### ${tool.name}`)
+  llmsFullParts.push(`- 页面链接：${SITE_URL}/tools/${tool.id}/`)
+  llmsFullParts.push(`- 完整包下载：${SITE_URL}/downloads/${tool.id}/${encodeURIComponent(tool.bundle.file)}（${tool.bundle.size}）`)
+  llmsFullParts.push(`- 适用平台：${tool.platform}`)
+  llmsFullParts.push(`- 简介：${tool.summary}`)
+  llmsFullParts.push('')
+  llmsFullParts.push(
+    renderMdTable(
+      ['功能模块', '说明'],
+      tool.features.map((f) => [f.module, f.desc])
+    )
+  )
+  llmsFullParts.push('')
+  llmsFullParts.push('#### 内置专题速查手册')
+  for (const g of tool.guides) {
+    llmsFullParts.push(`- **${g.title}**：${g.summary}`)
+  }
   llmsFullParts.push('')
 }
 

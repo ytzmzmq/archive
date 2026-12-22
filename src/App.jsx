@@ -4,7 +4,10 @@ import FootballIndex from './football/FootballIndex'
 import FootballArticle from './football/FootballArticle'
 import WeeklyPage from './weekly/WeeklyPage'
 import WeiqiPage from './weiqi/WeiqiPage'
+import ToolsIndex from './tools/ToolsIndex'
+import ToolsPage from './tools/ToolsPage'
 import { FOOTBALL_ARTICLES } from './football/data/football'
+import { TOOLS_CATALOG } from './tools/data/tools'
 
 function getBasePrefix() {
   const p = window.location.pathname
@@ -29,9 +32,13 @@ function parseRoute() {
     if (clean === '/football') return { section: 'football', articleId: null }
     if (clean === '/weekly') return { section: 'weekly', articleId: null }
     if (clean === '/weiqi') return { section: 'weiqi', articleId: null }
+    if (clean.startsWith('/tools/')) {
+      return { section: 'tools', articleId: clean.slice('/tools/'.length) }
+    }
+    if (clean === '/tools') return { section: 'tools', articleId: null }
   }
 
-  // 2. Clean path routing (/archive/football/<id>/, /football/<id>/, /weekly/, /weiqi/)
+  // 2. Clean path routing (/archive/football/<id>/, /football/<id>/, /weekly/, /weiqi/, /tools/)
   const base = getBasePrefix()
   let path = window.location.pathname
   if (base && path.startsWith(base)) {
@@ -44,6 +51,10 @@ function parseRoute() {
   if (clean === '/football') return { section: 'football', articleId: null }
   if (clean === '/weekly') return { section: 'weekly', articleId: null }
   if (clean === '/weiqi') return { section: 'weiqi', articleId: null }
+  if (clean.startsWith('/tools/')) {
+    return { section: 'tools', articleId: clean.slice('/tools/'.length) }
+  }
+  if (clean === '/tools') return { section: 'tools', articleId: null }
   return { section: 'hub', articleId: null }
 }
 
@@ -73,9 +84,21 @@ function getRouteMeta(route) {
       desc: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及 GoRatings 1980–2026 历史等级分榜。',
     }
   }
+  if (route.section === 'tools' && route.articleId) {
+    const tool = TOOLS_CATALOG.find((t) => t.id === route.articleId)
+    if (tool) {
+      return { title: `${tool.name} · 开源工具 | ${site}`, desc: tool.summary }
+    }
+  }
+  if (route.section === 'tools') {
+    return {
+      title: `开源工具 | ${site}`,
+      desc: '收录个人开发并开源的学习辅助与效率工具，提供功能说明、配套速查手册与完整安装包下载。',
+    }
+  }
   return {
     title: site,
-    desc: '经纬录——边角料档案馆：S04LEIVIL 的足球数据盘点、科研财经周报与围棋理论笔记。',
+    desc: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报、围棋理论笔记与开源工具。',
   }
 }
 
@@ -159,6 +182,12 @@ export default function App() {
             >
               围棋理论
             </button>
+            <button
+              className={`nav-item ${route.section === 'tools' ? 'active' : ''}`}
+              onClick={() => navigate('/tools')}
+            >
+              开源工具
+            </button>
           </nav>
         </div>
       </header>
@@ -173,6 +202,12 @@ export default function App() {
         )}
         {route.section === 'weekly' && <WeeklyPage />}
         {route.section === 'weiqi' && <WeiqiPage />}
+        {route.section === 'tools' && !route.articleId && (
+          <ToolsIndex onOpenTool={(id) => navigate(`/tools/${id}`)} />
+        )}
+        {route.section === 'tools' && route.articleId && (
+          <ToolsPage toolId={route.articleId} onBack={() => navigate('/tools')} />
+        )}
       </main>
 
       <footer className="colophon-footer">
