@@ -3,38 +3,17 @@ import { ESSAYS_LIST } from './data/essays'
 
 export default function EssaysIndex({ onOpenEssay }) {
   const sorted = [...ESSAYS_LIST].sort((a, b) => b.date.localeCompare(a.date))
-  const latestYear = sorted[0]?.date?.slice(0, 4) || '2026'
 
   return (
     <div>
       <section className="dark-band">
         <div className="wrap">
-          <div className="eyebrow-inv">
-            <span>DOSSIER 05 — ESSAYS &amp; DIALOGUES</span>
-            <span>/</span>
-            <span>我的随笔</span>
-          </div>
-          <h1 className="display-h1">我的随笔与长谈录</h1>
-          <p className="dark-band-lead">
-            收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。
-          </p>
+          <h1 className="display-h1">我的随笔</h1>
 
           <div className="kpi-strip">
-            <div className="kpi-cell">
+            <div className="kpi-cell" style={{ borderRight: 'none' }}>
               <div className="kpi-num">{String(ESSAYS_LIST.length).padStart(2, '0')}</div>
               <div className="kpi-lbl">收录随笔篇目</div>
-            </div>
-            <div className="kpi-cell">
-              <div className="kpi-num">2025–2026</div>
-              <div className="kpi-lbl">对谈与复盘跨度</div>
-            </div>
-            <div className="kpi-cell">
-              <div className="kpi-num">02</div>
-              <div className="kpi-lbl">跨世代模型对照</div>
-            </div>
-            <div className="kpi-cell">
-              <div className="kpi-num">{latestYear}</div>
-              <div className="kpi-lbl">最近收录年份</div>
             </div>
           </div>
         </div>

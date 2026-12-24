@@ -508,7 +508,7 @@ for (const art of sortedArticles) {
   const latestEssayDate = sortedEssays[0]?.date || latestDate
   sitemapUrls.push({ loc: essaysIndexUrl, lastmod: latestEssayDate, priority: '0.85' })
 
-  const essaysIndexBody = `<main><h1>我的随笔与长谈录</h1><p>收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。</p><ul>${sortedEssays
+  const essaysIndexBody = `<main><h1>我的随笔</h1><ul>${sortedEssays
     .map(
       (e) =>
         `<li><a href="${SITE_URL}/essays/${e.id}/">${escHtml(e.title)}</a>（${e.date}）：${escHtml(e.summary)}</li>`
