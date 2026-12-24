@@ -2,6 +2,7 @@ import { ArrowRight, ExternalLink } from 'lucide-react'
 import { FOOTBALL_ARTICLES } from '../football/data/football'
 import { WEIQI_ARTICLES } from '../weiqi/data/weiqi'
 import { TOOLS_CATALOG, TOTAL_TOOL_GUIDES } from '../tools/data/tools'
+import { ESSAYS_LIST } from '../essays/data/essays'
 import WEEKLY_ISSUES from '../weekly/data/weekly.json'
 
 const GITHUB_REPOS = [
@@ -40,8 +41,20 @@ export default function HomePage({ onNavigate }) {
   const fossils = byId('wc2026-fossils')
 
   const latestTool = TOOLS_CATALOG[0]
+  const latestEssay = ESSAYS_LIST[0]
 
   const featured = [
+    ...(latestEssay
+      ? [
+          {
+            cat: '随笔 · 人机对谈',
+            date: latestEssay.date,
+            title: latestEssay.title,
+            sub: latestEssay.summary,
+            route: `/essays/${latestEssay.id}`,
+          },
+        ]
+      : []),
     ...(latestTool
       ? [
           {
@@ -161,6 +174,10 @@ export default function HomePage({ onNavigate }) {
             <span>开源工具与速查</span>
             <strong>{TOOLS_CATALOG.length} 款 / {TOTAL_TOOL_GUIDES} 篇手册</strong>
           </div>
+          <div className="hub-colophon-row">
+            <span>我的随笔与长谈</span>
+            <strong>{ESSAYS_LIST.length} 篇</strong>
+          </div>
         </aside>
       </section>
 
@@ -225,6 +242,22 @@ export default function HomePage({ onNavigate }) {
           </div>
           <div className="channel-action">
             <span>EXPLORE TOOLS</span>
+            <ArrowRight size={15} />
+          </div>
+        </button>
+
+        <button className="channel-col" onClick={() => onNavigate('/essays')}>
+          <div>
+            <div className="channel-rule" style={{ background: '#5a3d5c' }} />
+            <div className="channel-num">05</div>
+            <div className="channel-theme-label">ESSAYS &amp; DIALOGUES · 长谈与随笔</div>
+            <h2 className="channel-title">我的随笔</h2>
+            <p className="channel-desc">
+              收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。
+            </p>
+          </div>
+          <div className="channel-action">
+            <span>READ ESSAYS</span>
             <ArrowRight size={15} />
           </div>
         </button>

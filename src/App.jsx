@@ -6,8 +6,11 @@ import WeeklyPage from './weekly/WeeklyPage'
 import WeiqiPage from './weiqi/WeiqiPage'
 import ToolsIndex from './tools/ToolsIndex'
 import ToolsPage from './tools/ToolsPage'
+import EssaysIndex from './essays/EssaysIndex'
+import EssayArticle from './essays/EssayArticle'
 import { FOOTBALL_ARTICLES } from './football/data/football'
 import { TOOLS_CATALOG } from './tools/data/tools'
+import { ESSAYS_LIST } from './essays/data/essays'
 
 function getBasePrefix() {
   const p = window.location.pathname
@@ -36,9 +39,13 @@ function parseRoute() {
       return { section: 'tools', articleId: clean.slice('/tools/'.length) }
     }
     if (clean === '/tools') return { section: 'tools', articleId: null }
+    if (clean.startsWith('/essays/')) {
+      return { section: 'essays', articleId: clean.slice('/essays/'.length) }
+    }
+    if (clean === '/essays') return { section: 'essays', articleId: null }
   }
 
-  // 2. Clean path routing (/archive/football/<id>/, /football/<id>/, /weekly/, /weiqi/, /tools/)
+  // 2. Clean path routing (/archive/football/<id>/, /football/<id>/, /weekly/, /weiqi/, /tools/, /essays/)
   const base = getBasePrefix()
   let path = window.location.pathname
   if (base && path.startsWith(base)) {
@@ -55,6 +62,10 @@ function parseRoute() {
     return { section: 'tools', articleId: clean.slice('/tools/'.length) }
   }
   if (clean === '/tools') return { section: 'tools', articleId: null }
+  if (clean.startsWith('/essays/')) {
+    return { section: 'essays', articleId: clean.slice('/essays/'.length) }
+  }
+  if (clean === '/essays') return { section: 'essays', articleId: null }
   return { section: 'hub', articleId: null }
 }
 
@@ -96,9 +107,21 @@ function getRouteMeta(route) {
       desc: '收录个人开发并开源的学习辅助与效率工具，提供功能说明、配套速查手册与完整安装包下载。',
     }
   }
+  if (route.section === 'essays' && route.articleId) {
+    const essay = ESSAYS_LIST.find((e) => e.id === route.articleId)
+    if (essay) {
+      return { title: `${essay.title} · 我的随笔 | ${site}`, desc: essay.summary }
+    }
+  }
+  if (route.section === 'essays') {
+    return {
+      title: `我的随笔 | ${site}`,
+      desc: '收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。',
+    }
+  }
   return {
     title: site,
-    desc: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报、围棋理论笔记与开源工具。',
+    desc: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报、围棋理论笔记、开源工具与我的随笔。',
   }
 }
 
@@ -188,6 +211,12 @@ export default function App() {
             >
               开源工具
             </button>
+            <button
+              className={`nav-item ${route.section === 'essays' ? 'active' : ''}`}
+              onClick={() => navigate('/essays')}
+            >
+              我的随笔
+            </button>
           </nav>
         </div>
       </header>
@@ -207,6 +236,12 @@ export default function App() {
         )}
         {route.section === 'tools' && route.articleId && (
           <ToolsPage toolId={route.articleId} onBack={() => navigate('/tools')} />
+        )}
+        {route.section === 'essays' && !route.articleId && (
+          <EssaysIndex onOpenEssay={(id) => navigate(`/essays/${id}`)} />
+        )}
+        {route.section === 'essays' && route.articleId && (
+          <EssayArticle essayId={route.articleId} onBack={() => navigate('/essays')} />
         )}
       </main>
 

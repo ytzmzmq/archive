@@ -13,6 +13,7 @@ src/
   weekly/       # 周报汇总（WeeklyPage, data/weekly.json）
   weiqi/        # 围棋理论与GoRatings历史榜（WeiqiPage, GoRatingsExplorer, data/weiqi.js）
   tools/        # 开源工具目录与详情（ToolsIndex, ToolsPage, ToolMarkdown, data/tools.js, data/animalExpGuides.js）
+  essays/       # 我的随笔与长谈录（EssaysIndex, EssayArticle, data/essays.js）
   App.jsx       # 真实路径 + 兼容旧Hash双轨路由、动态title/description
   index.css     # 全局编辑部设计系统（零底色框）
 public/

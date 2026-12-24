@@ -104,6 +104,24 @@
   --nav-hairline: rgba(242, 245, 247, 0.14);
 }
 
+/* Theme 5: Essays & Dialogues (Muted Plum Archival Literary Journal) */
+[data-theme="essays"] {
+  --bg: #f6f4f5;
+  --bg-dark: #19141a;
+  --surface: #ebe6ea;
+  --ink: #19141a;
+  --muted: #5b515d;
+  --ink-inv: #f6f4f5;
+  --muted-inv: #b1a4b3;
+  --hairline: #d6ced7;
+  --hairline-inv: rgba(246, 244, 245, 0.16);
+  --accent: #5a3d5c;
+  --accent-inv: #c89ec9;
+  --nav-bg: rgba(25, 20, 26, 0.96);
+  --nav-ink: #f6f4f5;
+  --nav-hairline: rgba(246, 244, 245, 0.14);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -223,7 +241,8 @@ button {
 
 [data-theme="football"] .nav-item.active::after,
 [data-theme="weiqi"] .nav-item.active::after,
-[data-theme="tools"] .nav-item.active::after {
+[data-theme="tools"] .nav-item.active::after,
+[data-theme="essays"] .nav-item.active::after {
   background: var(--accent-inv);
 }
 
@@ -328,33 +347,33 @@ button {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 4-Column Editorial Channel Strip (Zero card-in-card, hairline separated) */
+/* Multi-row 3-Column Editorial Channel Grid (scales cleanly for 5+ channels) */
 .channels-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--hairline);
+  grid-template-columns: repeat(3, 1fr);
   margin-bottom: 52px;
 }
 
 .channel-col {
-  padding: 36px 24px 34px 24px;
+  padding: 34px 26px 32px 26px;
   border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background: transparent;
   border-top: none;
-  border-bottom: none;
   border-left: none;
   text-align: left;
   color: var(--ink);
   transition: background-color 0.2s ease;
 }
 
-.channel-col:first-child {
+.channel-col:nth-child(3n + 1) {
   padding-left: 0;
 }
 
+.channel-col:nth-child(3n),
 .channel-col:last-child {
   padding-right: 0;
   border-right: none;
@@ -1215,6 +1234,66 @@ button {
   padding: 0 2px;
 }
 
+/* ==========================================================================
+   ESSAYS & DIALOGUES (ARCHIVAL LITERARY READING VIEW)
+   ========================================================================== */
+.essay-body {
+  padding: 40px 28px 72px;
+}
+
+.essay-part-head {
+  padding-top: 28px;
+  margin-top: 36px;
+  margin-bottom: 24px;
+  border-top: 2px solid var(--ink);
+}
+
+.essay-classical-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 700;
+  margin: 0 0 6px;
+  line-height: 1.32;
+}
+
+.essay-classical-byline {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.essay-classical-prose {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.98;
+  color: var(--ink);
+}
+
+.essay-classical-prose p {
+  margin: 0 0 18px;
+  text-indent: 2em;
+}
+
+.essay-footer-link {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.essay-footer-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.essay-footer-link a:hover {
+  text-decoration: underline;
+}
+
 /* Footer */
 .colophon-footer {
   border-top: 1px solid var(--hairline);
@@ -1237,15 +1316,17 @@ button {
   }
   .channel-col {
     padding: 28px 24px 26px 0 !important;
-    border-bottom: 1px solid var(--hairline);
+    border-right: 1px solid var(--hairline) !important;
+    border-bottom: 1px solid var(--hairline) !important;
   }
-  .channel-col:nth-child(2n) {
+  .channel-col:nth-child(2n),
+  .channel-col:last-child {
     padding-left: 24px !important;
     padding-right: 0 !important;
-    border-right: none;
+    border-right: none !important;
   }
-  .channel-col:nth-last-child(-n+2) {
-    border-bottom: none;
+  .channel-col:nth-child(2n + 1):last-child {
+    padding-left: 0 !important;
   }
 }
 

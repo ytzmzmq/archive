@@ -24,6 +24,7 @@ import {
 } from '../src/football/data/football.js'
 import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from '../src/weiqi/data/weiqi.js'
 import { TOOLS_CATALOG } from '../src/tools/data/tools.js'
+import { ESSAYS_LIST } from '../src/essays/data/essays.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -500,6 +501,70 @@ for (const art of sortedArticles) {
   }
 }
 
+// 6b. Essays & Dialogues (dist/essays/index.html & dist/essays/<id>/index.html)
+{
+  const sortedEssays = [...ESSAYS_LIST].sort((a, b) => b.date.localeCompare(a.date))
+  const essaysIndexUrl = `${SITE_URL}/essays/`
+  const latestEssayDate = sortedEssays[0]?.date || latestDate
+  sitemapUrls.push({ loc: essaysIndexUrl, lastmod: latestEssayDate, priority: '0.85' })
+
+  const essaysIndexBody = `<main><h1>我的随笔与长谈录</h1><p>收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。</p><ul>${sortedEssays
+    .map(
+      (e) =>
+        `<li><a href="${SITE_URL}/essays/${e.id}/">${escHtml(e.title)}</a>（${e.date}）：${escHtml(e.summary)}</li>`
+    )
+    .join('')}</ul></main>`
+
+  writeOut(
+    'essays/index.html',
+    buildPageHtml({
+      relDepth: 1,
+      title: `我的随笔 | ${SITE_NAME}`,
+      description: '收录围绕科教体制、产业周期、技术演进与人机对谈展开的长篇随笔、论辩实录与跨年复盘。',
+      canonicalUrl: essaysIndexUrl,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: `我的随笔 | ${SITE_NAME}`,
+        url: essaysIndexUrl,
+        inLanguage: 'zh-CN',
+      },
+      bodyHtml: essaysIndexBody,
+    })
+  )
+
+  for (const essay of sortedEssays) {
+    const essayUrl = `${SITE_URL}/essays/${essay.id}/`
+    sitemapUrls.push({ loc: essayUrl, lastmod: essay.date, priority: '0.85' })
+    const body = `<main><article><h1>${escHtml(essay.title)}</h1><p>${escHtml(essay.preface)}</p><h2>${escHtml(essay.classicalTitle)}（${escHtml(essay.classicalByline)}）</h2>${essay.classicalParagraphs
+      .map((p) => `<p>${escHtml(p)}</p>`)
+      .join('')}<h2>${escHtml(essay.reflectionTitle)}</h2><p>${escHtml(essay.reflectionLead)}</p><p>${escHtml(essay.summary)}</p></article></main>`
+
+    writeOut(
+      `essays/${essay.id}/index.html`,
+      buildPageHtml({
+        relDepth: 2,
+        title: `${essay.title} · 我的随笔 | ${SITE_NAME}`,
+        description: essay.summary,
+        canonicalUrl: essayUrl,
+        ogType: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: essay.title,
+          description: essay.summary,
+          datePublished: essay.date,
+          dateModified: essay.date,
+          url: essayUrl,
+          author: { '@type': 'Person', name: AUTHOR },
+          inLanguage: 'zh-CN',
+        },
+        bodyHtml: body,
+      })
+    )
+  }
+}
+
 // 7. robots.txt
 const robotsTxt = [
   'User-agent: *',
@@ -566,6 +631,11 @@ const llmsTxt = [
   ...TOOLS_CATALOG.map(
     (t) =>
       `- [${t.name}](${SITE_URL}/tools/${t.id}/) (${t.date}): ${t.summary} 完整包下载：${SITE_URL}/downloads/${t.id}/${encodeURIComponent(t.bundle.file)}`
+  ),
+  '',
+  '## 我的随笔（Essays & Dialogues）',
+  ...ESSAYS_LIST.map(
+    (e) => `- [${e.title}](${SITE_URL}/essays/${e.id}/) (${e.date}): ${e.summary}`
   ),
   '',
   '## 关联开源仓库与作者主页',
@@ -652,6 +722,17 @@ for (const tool of TOOLS_CATALOG) {
   for (const g of tool.guides) {
     llmsFullParts.push(`- **${g.title}**：${g.summary}`)
   }
+  llmsFullParts.push('')
+}
+
+llmsFullParts.push('---', '', '## 五、我的随笔', '')
+for (const essay of ESSAYS_LIST) {
+  llmsFullParts.push(`### ${essay.title}`)
+  llmsFullParts.push(`- 页面链接：${SITE_URL}/essays/${essay.id}/`)
+  llmsFullParts.push(`- 日期：${essay.date}（初稿：${essay.draftDate}）`)
+  if (essay.zhihuUrl) llmsFullParts.push(`- 知乎原稿：${essay.zhihuUrl}`)
+  llmsFullParts.push('')
+  llmsFullParts.push(essay.summary)
   llmsFullParts.push('')
 }
 
