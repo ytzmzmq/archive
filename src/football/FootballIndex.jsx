@@ -20,11 +20,11 @@ export default function FootballIndex({ onOpenArticle }) {
 
           <div className="kpi-strip">
             <div className="kpi-cell">
-              <div className="kpi-num">09</div>
+              <div className="kpi-num">{String(FOOTBALL_ARTICLES.length).padStart(2, '0')}</div>
               <div className="kpi-lbl">深度专题盘点</div>
             </div>
             <div className="kpi-cell">
-              <div className="kpi-num">278</div>
+              <div className="kpi-num">322</div>
               <div className="kpi-lbl">结构化追踪球员</div>
             </div>
             <div className="kpi-cell">

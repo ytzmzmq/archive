@@ -35,6 +35,7 @@ export default function HomePage({ onNavigate }) {
   const latestWeekly = WEEKLY_ISSUES[0]
 
   const byId = (id) => FOOTBALL_ARTICLES.find((a) => a.id === id)
+  const ueclOverview = byId('uecl-non-top5-overview')
   const leicester = byId('leicester-england-streak')
   const denmark = byId('denmark-relegation')
   const schalke = byId('schalke-wc2026')
@@ -44,6 +45,17 @@ export default function HomePage({ onNavigate }) {
   const latestEssay = ESSAYS_LIST[0]
 
   const featured = [
+    ...(ueclOverview
+      ? [
+          {
+            cat: '足球 · 欧协联系列',
+            date: ueclOverview.date,
+            title: ueclOverview.title,
+            sub: ueclOverview.summary,
+            route: '/football/uecl-non-top5-overview',
+          },
+        ]
+      : []),
     ...(latestEssay
       ? [
           {
@@ -160,7 +172,7 @@ export default function HomePage({ onNavigate }) {
         <aside className="hub-colophon">
           <div className="hub-colophon-row">
             <span>足球结构化盘点</span>
-            <strong>{FOOTBALL_ARTICLES.length} 篇 / 278 人次</strong>
+            <strong>{FOOTBALL_ARTICLES.length} 篇 / 322 人次</strong>
           </div>
           <div className="hub-colophon-row">
             <span>科研与财经周报</span>

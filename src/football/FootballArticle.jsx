@@ -11,7 +11,9 @@ import {
   LOWER_TIER_DATA,
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
+  UECL_OVERVIEW_DATA,
 } from './data/football'
+import { UECL_FULL_SQUADS } from './data/ueclSquads'
 import {
   MORANDI,
   SciBarLineChart,
@@ -33,6 +35,7 @@ export default function FootballArticle({ articleId, onBack }) {
 
   return (
     <div>
+      {articleId === 'uecl-non-top5-overview' && <UeclOverviewView meta={meta} onBack={onBack} />}
       {articleId === 'denmark-relegation' && <DenmarkView meta={meta} onBack={onBack} />}
       {articleId === 'germany-wildcards' && <GermanyView meta={meta} onBack={onBack} />}
       {articleId === 'wc2026-fossils' && <FossilsView meta={meta} onBack={onBack} />}
@@ -1707,6 +1710,376 @@ function LeicesterEnglandView({ meta, onBack }) {
                   </td>
                   <td className="num">{p.totalSquad}</td>
                   <td className="num"><strong>{p.totalCaps}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   10. UECL 2021-24 Non-Top-5 Semi-Finalists Overview (Series Ep 1)
+   ============================================================================ */
+function UeclOverviewView({ meta, onBack }) {
+  const [squadTeam, setSquadTeam] = useState('feyenoord')
+  const [onlyLocked, setOnlyLocked] = useState(false)
+  const [squadQuery, setSquadQuery] = useState('')
+  const [routeTeam, setRouteTeam] = useState('feyenoord')
+
+  const countBars = useMemo(
+    () =>
+      [...UECL_OVERVIEW_DATA.teams]
+        .sort((a, b) => b.lockedCount - a.lockedCount)
+        .map((t) => ({
+          label: `${t.name}（${t.season.slice(2)}）`,
+          value: t.lockedCount,
+          color: t.id === 'olympiacos' ? MORANDI.terracotta : MORANDI.slateBlue,
+        })),
+    []
+  )
+
+  const peakMvBars = useMemo(
+    () =>
+      [...UECL_OVERVIEW_DATA.teams]
+        .sort((a, b) => b.peakSumM - a.peakSumM)
+        .map((t) => ({
+          label: `${t.name}（${t.season.slice(2)}）`,
+          value: t.peakSumM,
+          color: t.id === 'olympiacos' ? MORANDI.terracotta : MORANDI.sageTeal,
+        })),
+    []
+  )
+
+  const matchBars = useMemo(
+    () =>
+      [...UECL_OVERVIEW_DATA.teams]
+        .sort((a, b) => b.ueclMatches - a.ueclMatches)
+        .map((t) => ({
+          label: `${t.name}（${t.season.slice(2)}）`,
+          value: t.ueclMatches,
+          color: t.id === 'olympiacos' ? MORANDI.ochreSand : MORANDI.slateBlue,
+        })),
+    []
+  )
+
+  const activeSquadMeta = useMemo(
+    () => UECL_OVERVIEW_DATA.teams.find((t) => t.id === squadTeam) || UECL_OVERVIEW_DATA.teams[0],
+    [squadTeam]
+  )
+
+  const activeSquadRows = useMemo(() => {
+    const base = UECL_FULL_SQUADS[squadTeam] || []
+    return base.filter((p) => {
+      if (onlyLocked && p.tag !== '潜力球员') return false
+      if (squadQuery.trim()) {
+        const q = squadQuery.toLowerCase()
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.en.toLowerCase().includes(q) ||
+          p.pos.toLowerCase().includes(q) ||
+          p.nat.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [squadTeam, onlyLocked, squadQuery])
+
+  const activeRouteMeta = useMemo(
+    () => UECL_OVERVIEW_DATA.teams.find((t) => t.id === routeTeam) || UECL_OVERVIEW_DATA.teams[0],
+    [routeTeam]
+  )
+
+  const filteredStages = useMemo(
+    () => UECL_OVERVIEW_DATA.stageRows.filter((r) => r.teamId === routeTeam),
+    [routeTeam]
+  )
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={UECL_OVERVIEW_DATA.lead} kpis={UECL_OVERVIEW_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="top-rule-note">
+          <h3>统计口径与筛选边界</h3>
+          <p>{UECL_OVERVIEW_DATA.rulesNote}</p>
+        </div>
+
+        {/* 1. 五支球队赛季历程简述 */}
+        <div className="section-bar" style={{ marginTop: 28 }}>
+          <h3>五支球队赛季历程简述</h3>
+          <span className="section-bar-meta">TEAM DOSSIERS · 5 CLUBS</span>
+        </div>
+        <div className="open-grid">
+          {UECL_OVERVIEW_DATA.teams.map((t) => (
+            <div key={`card-${t.id}`} className="open-item">
+              <div className="open-item-head">
+                <span className="open-item-title">{t.name}（{t.season}）</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700 }}>{t.result}</span>
+              </div>
+              <div className="open-item-meta">{t.league} · {t.manager} · 潜力球员{t.lockedLabel}人</div>
+              <p className="open-item-body">{t.narrative}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* 2. 五队当季完整阵容（按球队切换） */}
+        <div className="section-bar" style={{ marginTop: 40 }}>
+          <h3>
+            五队当季完整阵容：{activeSquadMeta.name}（{activeSquadMeta.season} · 显示{activeSquadRows.length}人）
+          </h3>
+          <span className="section-bar-meta">FULL SQUAD · 5-CLUB SWITCHER</span>
+        </div>
+        <div className="toolbar">
+          <div className="tab-group">
+            {UECL_OVERVIEW_DATA.teams.map((t) => (
+              <button
+                key={`squad-tab-${t.id}`}
+                className={`tab-btn ${squadTeam === t.id ? 'active' : ''}`}
+                onClick={() => setSquadTeam(t.id)}
+              >
+                {t.name}（{(UECL_FULL_SQUADS[t.id] || []).length}）
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button
+              className={`tab-btn ${onlyLocked ? 'active' : ''}`}
+              onClick={() => setOnlyLocked((v) => !v)}
+            >
+              仅看锁定潜力球员
+            </button>
+            <div className="search-box">
+              <Search size={14} />
+              <input
+                placeholder="检索球员 / 位置 / 国籍..."
+                value={squadQuery}
+                onChange={(e) => setSquadQuery(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th className="num">号码</th>
+                <th>球员</th>
+                <th>位置</th>
+                <th>国籍</th>
+                <th className="num">出生日期</th>
+                <th className="num">赛季初年龄</th>
+                <th className="num">赛季初身价</th>
+                <th className="num">赛季末身价</th>
+                <th className="num">后续峰值身价</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activeSquadRows.map((p) => (
+                <tr key={`${squadTeam}-${p.en}`}>
+                  <td className="num" style={{ color: 'var(--muted)' }}>{p.no}</td>
+                  <td>
+                    <strong>{p.name}</strong>
+                    {p.hasCn && (
+                      <span style={{ color: 'var(--muted)', fontSize: 12, marginLeft: 8 }}>{p.en}</span>
+                    )}
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{p.pos}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{p.nat}</td>
+                  <td className="num" style={{ fontSize: 12, color: 'var(--muted)' }}>{p.dob}</td>
+                  <td className="num">{p.age}</td>
+                  <td className="num" style={{ color: 'var(--muted)' }}>{p.mvStart}</td>
+                  <td className="num">{p.mvEnd}</td>
+                  <td className="num"><strong>{p.peakMv}</strong></td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {p.tag === '潜力球员' && (
+                      <span className="status-label" style={{ color: 'var(--accent)' }}>
+                        <span className="status-dot dot-high" />潜力球员
+                      </span>
+                    )}
+                    {p.tag === '附录提及' && (
+                      <span className="status-label" style={{ color: 'var(--muted)' }}>
+                        <span className="status-dot dot-mid" />附录提及
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 3. 五支球队晋级路线与五大联赛交锋总览 + 按球队切换逐轮赛果 */}
+        <div className="section-bar" style={{ marginTop: 40 }}>
+          <h3>五支球队晋级路线与五大联赛交锋总览</h3>
+          <span className="section-bar-meta">PROGRESSION OVERVIEW</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球队（联赛）</th>
+                <th>赛季</th>
+                <th>成绩</th>
+                <th>参赛起点</th>
+                <th className="num">欧协联场次</th>
+                <th>淘汰赛晋级路线</th>
+                <th>五大联赛交锋记录</th>
+              </tr>
+            </thead>
+            <tbody>
+              {UECL_OVERVIEW_DATA.teams.map((t) => (
+                <tr key={t.id}>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <strong>{t.name}</strong>
+                    <span style={{ color: 'var(--muted)', fontSize: 12, marginLeft: 6 }}>{t.league}</span>
+                  </td>
+                  <td style={{ fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{t.season}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}><strong>{t.result}</strong></td>
+                  <td style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{t.entry}</td>
+                  <td className="num"><strong>{t.ueclMatches}</strong></td>
+                  <td style={{ fontSize: 12.5, lineHeight: 1.6 }}>{t.knockoutRoute}</td>
+                  <td style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.6 }}>{t.top5Record}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>
+            逐轮晋级赛果明细：{activeRouteMeta.name}（{activeRouteMeta.season} · {filteredStages.length}个阶段）
+          </h3>
+          <span className="section-bar-meta">ROUND-BY-ROUND RESULTS</span>
+        </div>
+        <div className="toolbar">
+          <div className="tab-group">
+            {UECL_OVERVIEW_DATA.teams.map((t) => (
+              <button
+                key={`route-tab-${t.id}`}
+                className={`tab-btn ${routeTeam === t.id ? 'active' : ''}`}
+                onClick={() => setRouteTeam(t.id)}
+              >
+                {t.name}（{t.season.slice(2)}）
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>对手</th>
+                <th>首回合/前三轮</th>
+                <th>次回合/后三轮</th>
+                <th>总比分/结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredStages.map((r, i) => (
+                <tr key={`${r.teamId}-${i}`}>
+                  <td style={{ whiteSpace: 'nowrap' }}><strong>{r.stage}</strong></td>
+                  <td>{r.opponent}</td>
+                  <td style={{ fontSize: 12.5 }}>{r.leg1}</td>
+                  <td style={{ fontSize: 12.5 }}>{r.leg2}</td>
+                  <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.agg}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 4. 五队潜力球员规模与赛程对比图表 + 概览表 */}
+        <div className="section-bar" style={{ marginTop: 40 }}>
+          <h3>五支球队潜力球员规模与赛程对比</h3>
+          <span className="section-bar-meta">2021-22 TO 2023-24 · 5 CLUBS</span>
+        </div>
+        <SciChartSwitcher
+          tabs={[
+            {
+              id: 'peak-mv',
+              label: '潜力球员后续峰值身价总和（€M）',
+              meta: '44名独立球员去重总计€1,159M',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={peakMvBars}
+                  xLabel="锁定潜力球员后续峰值身价总和（百万欧元）"
+                  valueFormatter={(d) => `€${d.value.toFixed(1)}M`}
+                  labelWidth={138}
+                  rightPad={84}
+                  rowHeight={36}
+                  barHeight={18}
+                  ariaLabel="五支欧协联非五大联赛四强球队潜力球员后续峰值身价总和对比图"
+                />
+              ),
+            },
+            {
+              id: 'count',
+              label: '潜力球员人数分布',
+              meta: '费耶诺德含跨队球员沃特·布尔格',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={countBars}
+                  xLabel="锁定潜力球员人数（人）"
+                  valueFormatter={(d) => `${d.value}人`}
+                  labelWidth={138}
+                  rightPad={72}
+                  rowHeight={36}
+                  barHeight={18}
+                  ariaLabel="五支欧协联非五大联赛四强球队潜力球员人数分布图"
+                />
+              ),
+            },
+            {
+              id: 'matches',
+              label: '欧协联总赛程场次',
+              meta: '奥林匹亚科斯由欧联小组第3降级参赛',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={matchBars}
+                  xLabel="当季欧协联比赛场次（场）"
+                  valueFormatter={(d) => `${d.value}场`}
+                  labelWidth={138}
+                  rightPad={72}
+                  rowHeight={36}
+                  barHeight={18}
+                  ariaLabel="五支欧协联非五大联赛四强球队欧协联比赛场次对比图"
+                />
+              ),
+            },
+          ]}
+        />
+
+        <div className="section-bar" style={{ marginTop: 12 }}>
+          <h3>五队当季阵容与潜力球员概览</h3>
+          <span className="section-bar-meta">SQUAD PROFILE · AS OF 2026-12</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球队</th>
+                <th>赛季</th>
+                <th>主教练</th>
+                <th className="num">核验总人数</th>
+                <th className="num">潜力球员人数</th>
+                <th className="num">潜力球员后续峰值总和</th>
+                <th>代表球员（赛季初→后续峰值）</th>
+              </tr>
+            </thead>
+            <tbody>
+              {UECL_OVERVIEW_DATA.teams.map((t) => (
+                <tr key={`profile-${t.id}`}>
+                  <td style={{ whiteSpace: 'nowrap' }}><strong>{t.name}</strong></td>
+                  <td style={{ fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{t.season}</td>
+                  <td style={{ fontSize: 12.5, color: 'var(--muted)' }}>{t.manager}</td>
+                  <td className="num">{t.tmRegistered}</td>
+                  <td className="num"><strong>{t.lockedLabel}</strong></td>
+                  <td className="num"><strong>€{t.peakSumM.toFixed(1)}M</strong></td>
+                  <td style={{ fontSize: 12.5, lineHeight: 1.6 }}>{t.repPlayers}</td>
                 </tr>
               ))}
             </tbody>

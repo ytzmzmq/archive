@@ -21,6 +21,7 @@ import {
   LOWER_TIER_DATA,
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
+  UECL_OVERVIEW_DATA,
 } from '../src/football/data/football.js'
 import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from '../src/weiqi/data/weiqi.js'
 import { TOOLS_CATALOG } from '../src/tools/data/tools.js'
@@ -63,6 +64,27 @@ function renderMdTable(headers, rows) {
 
 function getFootballContent(articleId) {
   switch (articleId) {
+    case 'uecl-non-top5-overview': {
+      const d = UECL_OVERVIEW_DATA
+      const headers = ['球队（联赛）', '赛季', '成绩', '欧协联场次', '潜力球员人数', '潜力球员后续峰值总和', '淘汰赛晋级路线', '五大联赛交锋记录']
+      const rows = d.teams.map((t) => [
+        `${t.name}（${t.league}）`,
+        t.season,
+        t.result,
+        t.ueclMatches,
+        t.lockedLabel,
+        `€${t.peakSumM.toFixed(1)}M`,
+        t.knockoutRoute,
+        t.top5Record,
+      ])
+      return {
+        lead: d.lead,
+        note: d.rulesNote,
+        headers,
+        rows,
+        keywords: ['欧协联', '非五大联赛', '费耶诺德', '阿尔克马尔', '巴塞尔', '奥林匹亚科斯', '布鲁日', '赖因德斯', '卡拉菲奥里'],
+      }
+    }
     case 'leicester-england-streak': {
       const d = LEICESTER_ENGLAND_DATA
       const headers = ['赛季', '级别', '出场', '未登场', '当季符合条件球员（截至当季末：入选/出场）', '备注']

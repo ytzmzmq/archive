@@ -70,7 +70,7 @@ local-data/         # 仅本地保留的原始抓取JSON/CSV与外部平台草�
 新增足球专题时，必须同步更新以下 4 处，缺一不可：
 1. `src/football/data/football.js`：在 `FOOTBALL_ARTICLES`（按日期倒序）与数据导出对象中写入结构化数据（`zhihuUrl` 可选，发稿后补齐）；
 2. `src/football/FootballArticle.jsx`：注册对应视图组件（接入 `SciCharts.jsx` 通栏图与三线表）；
-3. `src/football/FootballIndex.jsx` 与 `src/hub/HomePage.jsx`：同步更新专题总数与累计追踪人次（当前为 9 篇 / 278 人次）；
+3. `src/football/FootballIndex.jsx` 与 `src/hub/HomePage.jsx`：同步更新专题总数与累计追踪人次（当前为 10 篇 / 322 人次）；
 4. `scripts/generate-seo.mjs`：在 `getFootballContent()` 中补充该专题的表格映射与关键词，确保构建后自动生成独立预渲染 HTML、更新 `sitemap.xml` 与 `llms-full.txt`。
 
 ### 4.3 知乎专栏同步文稿（防 AI 化）
