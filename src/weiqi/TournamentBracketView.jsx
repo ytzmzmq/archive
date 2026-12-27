@@ -16,6 +16,221 @@ const COUNTRY_META = {
   CHN: { label: '中国', color: '#C06C54' },
   KOR: { label: '韩国', color: '#4A6FA5' },
   JPN: { label: '日本', color: '#5B8E7D' },
+  TPE: { label: '中华台北', color: '#C69C53' },
+}
+
+// Editorial Country-vs-Country Team Match Scoreboard (Fuyin Cup, Guoshoushanmai Team, Ryusei)
+function TeamCountryScoreboard({ summary, onJumpToPlayer }) {
+  if (!summary) return null
+  const { podium, finalScore, formatNote, rounds, historyTable } = summary
+
+  return (
+    <div style={{ marginBottom: 22 }}>
+      {/* Final Podium & Score Strip (clean 1px hairlines, zero tinted boxes) */}
+      {(podium || finalScore) && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: '6px 18px',
+            padding: '10px 0',
+            borderTop: '1.5px solid var(--ink)',
+            borderBottom: '1px solid var(--line)',
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 13.5 }}>
+            {podium?.champion && (
+              <span>
+                <span style={{ color: 'var(--muted)', marginRight: 5 }}>冠军</span>
+                <strong style={{ color: 'var(--accent)' }}>{podium.champion}</strong>
+              </span>
+            )}
+            {podium?.runnerUp && (
+              <span>
+                <span style={{ color: 'var(--muted)', marginRight: 5 }}>亚军</span>
+                <strong>{podium.runnerUp}</strong>
+              </span>
+            )}
+            {podium?.third && (
+              <span>
+                <span style={{ color: 'var(--muted)', marginRight: 5 }}>季军</span>
+                <span>{podium.third}</span>
+              </span>
+            )}
+            {podium?.fourth && (
+              <span>
+                <span style={{ color: 'var(--muted)', marginRight: 5 }}>殿军</span>
+                <span>{podium.fourth}</span>
+              </span>
+            )}
+          </div>
+          {finalScore && (
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--ink)', fontWeight: 600 }}>
+              {finalScore}
+            </div>
+          )}
+        </div>
+      )}
+
+      {formatNote && (
+        <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 14px', lineHeight: 1.65 }}>
+          {formatNote}
+        </p>
+      )}
+
+      {/* Round-by-Round Country-vs-Country Ties */}
+      {Array.isArray(rounds) && rounds.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {rounds.map((rd, rIdx) => (
+            <div key={`${rd.stage}-${rIdx}`}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  marginBottom: 8,
+                  paddingBottom: 4,
+                  borderBottom: '1px solid var(--line)',
+                }}
+              >
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 700 }}>
+                  {rd.stage}
+                </span>
+                {rd.date && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--muted)' }}>
+                    {rd.date}
+                  </span>
+                )}
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: rd.ties.length === 1 ? '1fr' : 'repeat(auto-fit, minmax(300px, 1fr))',
+                  gap: 12,
+                }}
+              >
+                {rd.ties.map((tie, tIdx) => {
+                  const mA = COUNTRY_META[tie.a] || { label: tie.a, color: '#7F8C8D' }
+                  const mB = COUNTRY_META[tie.b] || { label: tie.b, color: '#7F8C8D' }
+                  const aWin = tie.sa > tie.sb
+                  const bWin = tie.sb > tie.sa
+                  return (
+                    <div
+                      key={tIdx}
+                      style={{
+                        border: '1px solid var(--line)',
+                        padding: '10px 12px',
+                        background: 'var(--bg)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 8,
+                          paddingBottom: tie.boards?.length ? 8 : 0,
+                          borderBottom: tie.boards?.length ? '1px solid var(--line)' : 'none',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                          {tie.label && (
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>
+                              {tie.label}
+                            </span>
+                          )}
+                          <span style={{ fontWeight: aWin ? 700 : 500, color: aWin ? 'var(--ink)' : 'var(--muted)' }}>
+                            <span style={{ display: 'inline-block', width: 7, height: 7, background: mA.color, marginRight: 5, verticalAlign: 'middle' }} />
+                            {mA.label}
+                          </span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 15, color: 'var(--ink)', padding: '0 4px' }}>
+                            {tie.sa}–{tie.sb}
+                          </span>
+                          <span style={{ fontWeight: bWin ? 700 : 500, color: bWin ? 'var(--ink)' : 'var(--muted)' }}>
+                            <span style={{ display: 'inline-block', width: 7, height: 7, background: mB.color, marginRight: 5, verticalAlign: 'middle' }} />
+                            {mB.label}
+                          </span>
+                        </div>
+                        {tie.note && (
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{tie.note}</span>
+                        )}
+                      </div>
+
+                      {tie.boards && tie.boards.length > 0 && (
+                        <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 3, fontSize: 12.5 }}>
+                          {tie.boards.map(([pA, pB, winSide], bIdx) => (
+                            <div
+                              key={bIdx}
+                              style={{
+                                display: 'grid',
+                                gridTemplateColumns: '1fr auto 1fr',
+                                alignItems: 'center',
+                                gap: 8,
+                              }}
+                            >
+                              <span style={{ textAlign: 'right', fontWeight: winSide === 'a' ? 700 : 400, color: winSide === 'a' ? 'var(--ink)' : 'var(--muted)' }}>
+                                <button className="inline-player-link" style={{ fontWeight: winSide === 'a' ? 700 : 400 }} onClick={() => onJumpToPlayer && onJumpToPlayer(pA)}>
+                                  {pA}
+                                </button>
+                              </span>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>
+                                {winSide === 'a' ? '胜' : '负'}
+                              </span>
+                              <span style={{ textAlign: 'left', fontWeight: winSide === 'b' ? 700 : 400, color: winSide === 'b' ? 'var(--ink)' : 'var(--muted)' }}>
+                                <button className="inline-player-link" style={{ fontWeight: winSide === 'b' ? 700 : 400 }} onClick={() => onJumpToPlayer && onJumpToPlayer(pB)}>
+                                  {pB}
+                                </button>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Multi-Edition History Table (e.g. Ryusei Cup 1-5) */}
+      {Array.isArray(historyTable) && historyTable.length > 0 && (
+        <div className="table-scroll" style={{ marginTop: 8 }}>
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>届次</th>
+                <th>日期</th>
+                <th>地点</th>
+                <th>冠军</th>
+                <th>亚军</th>
+                <th>季军</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              {historyTable.map((row) => (
+                <tr key={row.ed}>
+                  <td style={{ fontWeight: 600 }}>{row.ed}</td>
+                  <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>{row.date}</td>
+                  <td style={{ fontSize: 12.5, color: 'var(--muted)' }}>{row.venue}</td>
+                  <td style={{ fontWeight: 700, color: 'var(--accent)' }}>{row.champ}</td>
+                  <td>{row.runnerUp}</td>
+                  <td style={{ color: 'var(--muted)' }}>{row.third}</td>
+                  <td>{row.result}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function formatResult(res) {
@@ -1133,6 +1348,9 @@ export default function TournamentBracketView({
   }, [bracketModel, has64, sliceMode])
 
   const info = activeEdition ? tournamentInfo?.[activeEdition.tournament] : null
+  const teamSummary = activeEdition
+    ? teamArchive?.teamSummaries?.[`${activeEdition.tournament}||${activeEdition.edition}`] || null
+    : null
   const editionWildcard = activeEdition && info?.wildcards ? info.wildcards[activeEdition.edition] || '' : ''
   const editionSupp =
     activeEdition && qualSupplement
@@ -1391,14 +1609,21 @@ export default function TournamentBracketView({
               {' · '}{activeEdition.superMatchData.format}
             </span>
           )}
-          {editionSummary && (
+          {editionSummary ? (
             <span style={{ fontSize: 13, color: 'var(--muted)' }}>
               冠军 <strong style={{ color: 'var(--ink)' }}>{editionSummary.champion}</strong>
               {editionSummary.score ? `（${editionSummary.score}）` : ''}
               {' · '}亚军 {editionSummary.runnerUp || '—'}
               {editionWildcard ? ` · 外卡：${editionWildcard}` : ''}
             </span>
-          )}
+          ) : teamSummary?.podium ? (
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+              冠军 <strong style={{ color: 'var(--ink)' }}>{teamSummary.podium.champion}</strong>
+              {teamSummary.podium.runnerUp ? ` · 亚军 ${teamSummary.podium.runnerUp}` : ''}
+              {teamSummary.podium.third ? ` · 季军 ${teamSummary.podium.third}` : ''}
+              {teamSummary.finalScore ? ` · ${teamSummary.finalScore}` : ''}
+            </span>
+          ) : null}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--muted)' }}>
@@ -1711,6 +1936,10 @@ export default function TournamentBracketView({
               />
             )
           })()}
+
+          {activeEdition.level === '世界团体与对抗' && teamSummary && (
+            <TeamCountryScoreboard summary={teamSummary} onJumpToPlayer={onJumpToPlayer} />
+          )}
 
           {activeEdition.level === '世界团体与对抗' && activeEdition.kind === 'core' && mainMatches.length > 0 && (() => {
             const rounds = ['全部', ...Array.from(new Set(mainMatches.map((g) => g.round || '未分轮次')))]
