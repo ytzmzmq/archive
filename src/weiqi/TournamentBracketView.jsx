@@ -1618,7 +1618,7 @@ export default function TournamentBracketView({
             >
               {activeEdition.kind === 'nongshim' ? '擂台赛程' : activeEdition.kind === 'super_match' ? '番棋对局' : '本赛'}（{activeEdition.mainCount}局）
             </button>
-            {activeEdition.kind !== 'nongshim' && activeEdition.kind !== 'super_match' && (
+            {activeEdition.kind !== 'super_match' && (activeEdition.kind !== 'nongshim' || Boolean(editionSupp)) && (
               <button
                 className={`tab-btn ${stageMode === 'qual' ? 'active' : ''}`}
                 onClick={() => {
@@ -1678,6 +1678,7 @@ export default function TournamentBracketView({
               {activeEdition.nongshimData.maxStreak >= 3 && activeEdition.nongshimData.maxStreakPlayers?.length > 0
                 ? ` · 最高${activeEdition.nongshimData.maxStreak}连胜（${activeEdition.nongshimData.maxStreakPlayers.join('、')}）`
                 : ''}
+              {editionWildcard ? ` · 韩国外卡：${editionWildcard}` : ''}
             </span>
           )}
           {activeEdition.kind === 'super_match' && activeEdition.superMatchData && (
@@ -2122,7 +2123,7 @@ export default function TournamentBracketView({
             )
           })()}
 
-          {activeEdition.level !== '世界团体与对抗' && bracketModel.mode === 'standard_ko' && (
+          {activeEdition.level !== '世界团体与对抗' && activeEdition.tournament !== '中国围棋龙星战' && bracketModel.mode === 'standard_ko' && (
             <SmartBracketSvg
               tree={displayedTree}
               forceLinear={has64 && (sliceMode === 'upper' || sliceMode === 'lower')}
