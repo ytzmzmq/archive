@@ -179,8 +179,8 @@ export default function HomePage({ onNavigate }) {
             <strong>{WEEKLY_ISSUES.length} 期（持续同步）</strong>
           </div>
           <div className="hub-colophon-row">
-            <span>围棋理论与历史榜</span>
-            <strong>{WEIQI_ARTICLES.length} 篇 / 4,700 条 Elo</strong>
+            <span>围棋理论与赛事库</span>
+            <strong>{WEIQI_ARTICLES.length}篇 / 3,996局 / 4,700条Elo</strong>
           </div>
           <div className="hub-colophon-row">
             <span>开源工具与速查</span>
@@ -233,7 +233,7 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-theme-label">XUAN &amp; SUMI · 宣纸棋理典籍</div>
             <h2 className="channel-title">瞎说围棋理论</h2>
             <p className="channel-desc">
-              收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及GoRatings 1980–2026历史等级分榜。
+              收录《围棋热谱分析》四篇译注、大猪嘴死活常型、2010–2020全球围棋大赛交互对阵图与逐局库、中国围甲官方总榜及GoRatings 1980–2026历史等级分榜。
             </p>
           </div>
           <div className="channel-action">

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from './data/weiqi'
 import GoRatingsExplorer from './GoRatingsExplorer'
+import GoTournamentsExplorer from './GoTournamentsExplorer'
 
 export default function WeiqiPage() {
   const [tab, setTab] = useState('notes')
@@ -27,7 +28,7 @@ export default function WeiqiPage() {
           </div>
           <h1 className="display-h1">{WEIQI_COLUMN.title}</h1>
           <p className="dark-band-lead">
-            {WEIQI_COLUMN.subtitle}，并集成 GoRatings 1980–2026 世界围棋前百历史等级分档案（4,700 条年度记录与中日韩席位演变图）。
+            {WEIQI_COLUMN.subtitle}，集成GoRatings 1980–2026历史等级分档案（4,700条年度记录）与2010–2020全球围棋大赛档案（98届世界大赛交互对阵图、498届历届冠亚军、3,996局核心对局及中国围甲11季官方总榜）。
           </p>
         </div>
       </section>
@@ -40,20 +41,31 @@ export default function WeiqiPage() {
               onClick={() => setTab('notes')}
               style={{ fontSize: 14.5 }}
             >
-              理论与译注（{WEIQI_ARTICLES.length} 篇）
+              理论与译注（{WEIQI_ARTICLES.length}篇）
+            </button>
+            <button
+              className={`tab-btn ${tab === 'tournaments' ? 'active' : ''}`}
+              onClick={() => setTab('tournaments')}
+              style={{ fontSize: 14.5 }}
+            >
+              大赛档案与对阵图（2010–2020）
             </button>
             <button
               className={`tab-btn ${tab === 'ratings' ? 'active' : ''}`}
               onClick={() => setTab('ratings')}
               style={{ fontSize: 14.5 }}
             >
-              GoRatings 历史榜（1980–2026）
+              GoRatings历史榜（1980–2026）
             </button>
           </div>
         </div>
       </div>
 
-      {tab === 'ratings' ? (
+      {tab === 'tournaments' ? (
+        <section className="wrap">
+          <GoTournamentsExplorer />
+        </section>
+      ) : tab === 'ratings' ? (
         <section className="wrap">
           <GoRatingsExplorer />
         </section>

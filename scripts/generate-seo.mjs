@@ -419,9 +419,9 @@ for (const art of sortedArticles) {
   const url = `${SITE_URL}/weiqi/`
   const weiqiDate = WEIQI_ARTICLES[0]?.date || '2025-12-07'
   sitemapUrls.push({ loc: url, lastmod: weiqiDate, priority: '0.85' })
-  const body = `<main><h1>${escHtml(WEIQI_COLUMN.title)}与GoRatings历史榜（1980–2026）</h1><p>${escHtml(
+  const body = `<main><h1>${escHtml(WEIQI_COLUMN.title)}、2010–2020大赛档案与GoRatings历史榜（1980–2026）</h1><p>${escHtml(
     WEIQI_COLUMN.subtitle
-  )}，并集成GoRatings 1980–2026世界围棋前百历史等级分档案（4,700条年度记录）。</p><ul>${WEIQI_ARTICLES.map(
+  )}，集成GoRatings 1980–2026历史等级分档案（4,700条年度记录）与2010–2020全球围棋大赛档案（98届世界大赛交互对阵图、498届历届冠亚军、3,996局核心逐局记录及中国围甲11季144队季官方总榜与阵容）。</p><ul>${WEIQI_ARTICLES.map(
     (a) => `<li>${escHtml(a.title)}（${a.date}）：${escHtml(a.excerpt)}</li>`
   ).join('')}</ul><h2>组合博弈术语表</h2>${renderHtmlTable(
     ['中文术语', '英文术语', '说明'],
@@ -431,20 +431,27 @@ for (const art of sortedArticles) {
     'weiqi/index.html',
     buildPageHtml({
       relDepth: 1,
-      title: `瞎说围棋理论与GoRatings历史榜 | ${SITE_NAME}`,
-      description: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及GoRatings 1980–2026历史等级分榜。',
+      title: `瞎说围棋理论、2010–2020大赛档案与GoRatings历史榜 | ${SITE_NAME}`,
+      description: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、2010–2020全球围棋大赛交互对阵图与3,996局逐局库、中国围甲总榜及GoRatings 1980–2026历史等级分榜。',
       canonicalUrl: url,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Dataset',
-        name: 'GoRatings 1980–2026 世界围棋前百历史等级分与热谱分析笔记',
-        description: '4,700条1980–2026每年1月GoRatings世界前100棋手Elo快照及《围棋热谱分析》译注。',
+        name: '2010–2020全球围棋大赛对阵与逐局档案、GoRatings历史等级分与热谱分析笔记',
+        description: '98届世界大赛交互对阵图、498届历届冠亚军、3,996局逐局明细、中国围甲2010–2020官方总榜，以及4,700条1980–2026 GoRatings世界前百Elo快照。',
         url,
-        distribution: {
-          '@type': 'DataDownload',
-          encodingFormat: 'text/csv',
-          contentUrl: `${SITE_URL}/data/goratings_top100_by_year.csv`,
-        },
+        distribution: [
+          {
+            '@type': 'DataDownload',
+            encodingFormat: 'application/json',
+            contentUrl: `${SITE_URL}/data/go_tournaments_2010_2020.json`,
+          },
+          {
+            '@type': 'DataDownload',
+            encodingFormat: 'text/csv',
+            contentUrl: `${SITE_URL}/data/goratings_top100_by_year.csv`,
+          },
+        ],
         creator: { '@type': 'Person', name: AUTHOR },
       },
       bodyHtml: body,
@@ -642,8 +649,9 @@ const llmsTxt = [
     (a) => `- [${a.title}](${SITE_URL}/football/${a.id}/) (${a.date}): ${a.summary}`
   ),
   '',
-  '## 围棋理论与GoRatings历史榜（1980–2026）',
-  `- [瞎说围棋理论与GoRatings历史榜](${SITE_URL}/weiqi/): 收录《围棋热谱分析》四篇译注、大猪嘴死活常型、术语表及4,700条1980–2026历史Elo等级分。`,
+  '## 围棋理论、2010–2020大赛档案与GoRatings历史榜（1980–2026）',
+  `- [瞎说围棋理论、2010–2020大赛档案与GoRatings历史榜](${SITE_URL}/weiqi/): 收录《围棋热谱分析》四篇译注、大猪嘴死活常型、98届世界大赛交互对阵图、498届历届冠亚军、3,996局核心对局、中国围甲144队季总榜及4,700条1980–2026历史Elo等级分。`,
+  `- [2010–2020全球围棋大赛核心JSON数据集](${SITE_URL}/data/go_tournaments_2010_2020.json)`,
   `- [GoRatings 1980–2026 Top 100 CSV 原始数据](${SITE_URL}/data/goratings_top100_by_year.csv)`,
   '',
   '## 科研与财经周报',
@@ -700,9 +708,10 @@ for (const art of sortedArticles) {
   llmsFullParts.push('')
 }
 
-llmsFullParts.push('---', '', '## 二、瞎说围棋理论与GoRatings历史榜', '')
+llmsFullParts.push('---', '', '## 二、瞎说围棋理论、2010–2020大赛档案与GoRatings历史榜', '')
 llmsFullParts.push(`页面链接：${SITE_URL}/weiqi/`)
-llmsFullParts.push(`CSV数据集：${SITE_URL}/data/goratings_top100_by_year.csv（1980–2026每年1月世界前100共4,700条）`)
+llmsFullParts.push(`2010–2020围棋大赛档案JSON：${SITE_URL}/data/go_tournaments_2010_2020.json（98届世界大赛交互对阵图、498届历届冠亚军、3,996局核心逐局记录、中国围甲2010–2020全11季144队季官方总榜与逐轮积分、以及421组综合预选赛补充对阵图）`)
+llmsFullParts.push(`GoRatings CSV数据集：${SITE_URL}/data/goratings_top100_by_year.csv（1980–2026每年1月世界前100共4,700条）`)
 llmsFullParts.push('')
 for (const a of WEIQI_ARTICLES) {
   llmsFullParts.push(`- **${a.title}**（${a.date}，${a.series}）：${a.excerpt}`)

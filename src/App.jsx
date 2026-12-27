@@ -91,8 +91,8 @@ function getRouteMeta(route) {
   }
   if (route.section === 'weiqi') {
     return {
-      title: `瞎说围棋理论与 GoRatings 历史榜 | ${site}`,
-      desc: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、组合博弈术语表及 GoRatings 1980–2026 历史等级分榜。',
+      title: `瞎说围棋理论、2010–2020大赛对阵图与GoRatings历史榜 | ${site}`,
+      desc: '收录《围棋热谱分析》四篇译注、大猪嘴死活常型、2010–2020全球围棋大赛交互对阵图与3,996局逐局库、中国围甲总榜及GoRatings 1980–2026历史等级分榜。',
     }
   }
   if (route.section === 'tools' && route.articleId) {
