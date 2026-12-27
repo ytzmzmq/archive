@@ -638,6 +638,7 @@ function CwqlPlayoffDiagram({ playoff, season }) {
 
 export default function GoTournamentsExplorer() {
   const [raw, setRaw] = useState(null)
+  const [chinaRaw, setChinaRaw] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -666,6 +667,10 @@ export default function GoTournamentsExplorer() {
     const url = import.meta.env.DEV
       ? '/data/go_tournaments_2010_2020.json'
       : new URL('../data/go_tournaments_2010_2020.json', import.meta.url).href
+    const chinaUrl = import.meta.env.DEV
+      ? '/data/go_china_tournaments_2010_2020.json'
+      : new URL('../data/go_china_tournaments_2010_2020.json', import.meta.url).href
+
     fetch(url)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -681,6 +686,14 @@ export default function GoTournamentsExplorer() {
         setError(err.message || '加载失败')
         setLoading(false)
       })
+
+    fetch(chinaUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (alive && json) setChinaRaw(json)
+      })
+      .catch(() => {})
+
     return () => {
       alive = false
     }
@@ -736,8 +749,12 @@ export default function GoTournamentsExplorer() {
       const key = `世界团体与对抗||${sm.tournament}||${sm.edition}`
       map.set(`${sm.tournament}||${sm.edition}`, key)
     }
+    for (const cn of chinaRaw?.editions || []) {
+      const key = `${cn.level}||${cn.tournament}||${cn.edition}`
+      map.set(`${cn.tournament}||${cn.edition}`, key)
+    }
     return map
-  }, [matches, teamArchive])
+  }, [matches, teamArchive, chinaRaw])
 
   const jumpToBracket = (key) => {
     setSelectedBracketKey(key)
@@ -898,8 +915,8 @@ export default function GoTournamentsExplorer() {
       {/* Hairline KPI Strip */}
       <div className="weiqi-kpi-strip">
         <div className="weiqi-kpi-cell">
-          <div className="weiqi-kpi-num">{meta.bracketEditionCount}</div>
-          <div className="weiqi-kpi-lbl">世界大赛可交互对阵图（届）</div>
+          <div className="weiqi-kpi-num">{meta.bracketEditionCount + (chinaRaw?.editions?.length || 0)}</div>
+          <div className="weiqi-kpi-lbl">世界及中国大赛交互对阵图（届）</div>
         </div>
         <div className="weiqi-kpi-cell">
           <div className="weiqi-kpi-num">{meta.editionCount}</div>
@@ -919,7 +936,7 @@ export default function GoTournamentsExplorer() {
       <div className="toolbar" style={{ marginBottom: 16 }}>
         <div className="tab-group" style={{ gap: '4px 20px' }}>
           {[
-            { id: 'brackets', label: `交互对阵图与赛程（${meta.bracketEditionCount}届）` },
+            { id: 'brackets', label: `交互对阵图与赛程（${meta.bracketEditionCount + (chinaRaw?.editions?.length || 0)}届）` },
             { id: 'editions', label: `历届冠亚军总览（${meta.editionCount}届）` },
             { id: 'players', label: '棋手战绩与交手（H2H）' },
             { id: 'cwql', label: '中国围甲总榜与阵容（2010–2020）' },
@@ -944,6 +961,7 @@ export default function GoTournamentsExplorer() {
           editions={editions}
           tournamentInfo={tournamentInfo}
           teamArchive={teamArchive}
+          chinaArchive={chinaRaw}
           selectedKey={selectedBracketKey}
           onSelectKey={setSelectedBracketKey}
           onJumpToPlayer={jumpToPlayer}

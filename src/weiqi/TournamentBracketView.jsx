@@ -10,7 +10,14 @@ import {
   sliceBracketTree,
 } from './bracketUtils'
 
-const LEVEL_TABS = ['一类世界大赛', '世界团体与对抗', '世界女子大赛', '二类世界赛']
+const LEVEL_TABS = [
+  '一类世界大赛',
+  '世界团体与对抗',
+  '世界女子大赛',
+  '二类世界赛',
+  '中国国内职业大赛',
+  '中国女子职业大赛',
+]
 
 const COUNTRY_META = {
   CHN: { label: '中国', color: '#C06C54' },
@@ -1178,6 +1185,7 @@ export default function TournamentBracketView({
   editions,
   tournamentInfo,
   teamArchive,
+  chinaArchive,
   selectedKey,
   onSelectKey,
   onJumpToPlayer,
@@ -1271,10 +1279,26 @@ export default function TournamentBracketView({
         superMatchData: sm,
       })
     }
+    for (const cn of chinaArchive?.editions || []) {
+      const key = `${cn.level}||${cn.tournament}||${cn.edition}`
+      map.set(key, {
+        key,
+        level: cn.level,
+        rawLevel: cn.level,
+        tournament: cn.tournament,
+        edition: cn.edition,
+        year: cn.year,
+        startYear: extractStartYear(cn.year),
+        edNum: cn.edNum || extractEditionNum(cn.edition),
+        mainCount: cn.matches.length + (cn.challenge ? 1 : 0),
+        kind: 'china_ko',
+        chinaData: cn,
+      })
+    }
     return Array.from(map.values()).sort(
       (a, b) => b.startYear - a.startYear || b.edNum - a.edNum || a.tournament.localeCompare(b.tournament, 'zh-CN')
     )
-  }, [matches, teamArchive])
+  }, [matches, teamArchive, chinaArchive])
 
   const activeEdition = useMemo(() => {
     if (selectedKey) {
@@ -1314,6 +1338,46 @@ export default function TournamentBracketView({
     if (activeEdition.kind === 'nongshim' || activeEdition.kind === 'super_match') {
       return { mainMatches: [], qualMatches: [], editionSummary: null }
     }
+    if (activeEdition.kind === 'china_ko' && activeEdition.chinaData) {
+      const cn = activeEdition.chinaData
+      const converted = cn.matches.map((m, idx) => {
+        const [round, date, p1, s1, p2, s2, winner] = m
+        const loser = winner === p1 ? p2 : winner === p2 ? p1 : ''
+        const resStr =
+          p2 === '轮空' || p1 === '轮空'
+            ? '轮空'
+            : s1 && s2 && /\d/.test(s1 + s2)
+            ? `${s1}–${s2}`
+            : winner
+            ? `${winner}胜`
+            : ''
+        return {
+          id: `cn-${cn.tournament}-${cn.edition}-${idx}`,
+          tournament: cn.tournament,
+          level: cn.level,
+          edition: cn.edition,
+          year: cn.year,
+          isQual: 0,
+          format: '单败淘汰',
+          round,
+          date,
+          black: p1 === '轮空' ? '' : p1,
+          white: p2 === '轮空' ? '' : p2,
+          colorStatus: '未详',
+          komi: '',
+          moves: '',
+          winner,
+          loser: loser === '轮空' ? '' : loser,
+          result: resStr,
+        }
+      })
+      const edSum = {
+        champion: cn.champion,
+        runnerUp: cn.runnerUp,
+        score: cn.score,
+      }
+      return { mainMatches: converted, qualMatches: [], editionSummary: edSum }
+    }
     const main = []
     const qual = []
     for (const m of matches) {
@@ -1347,11 +1411,15 @@ export default function TournamentBracketView({
     return sliceBracketTree(bracketModel.tree, sliceMode)
   }, [bracketModel, has64, sliceMode])
 
-  const info = activeEdition ? tournamentInfo?.[activeEdition.tournament] : null
+  const info = activeEdition
+    ? tournamentInfo?.[activeEdition.tournament] || chinaArchive?.tournamentInfo?.[activeEdition.tournament] || null
+    : null
   const teamSummary = activeEdition
     ? teamArchive?.teamSummaries?.[`${activeEdition.tournament}||${activeEdition.edition}`] || null
     : null
-  const editionWildcard = activeEdition && info?.wildcards ? info.wildcards[activeEdition.edition] || '' : ''
+  const editionWildcard =
+    activeEdition?.chinaData?.wildcard ||
+    (activeEdition && info?.wildcards ? info.wildcards[activeEdition.edition] || '' : '')
   const editionSupp =
     activeEdition && qualSupplement
       ? qualSupplement[`${activeEdition.tournament}||${activeEdition.edition}`] || null
@@ -1388,8 +1456,17 @@ export default function TournamentBracketView({
         })
       }
     }
+    if (activeEdition?.chinaData?.qualRoster?.length > 0) {
+      const pCnt = activeEdition.chinaData.qualRoster.reduce((acc, r) => acc + (r.players?.length || 0), 0)
+      list.push({
+        type: 'supp_roster',
+        zone: '种子与预选出线名单',
+        roster: activeEdition.chinaData.qualRoster,
+        playerCount: pCnt,
+      })
+    }
     return list
-  }, [qualMatches, editionSupp])
+  }, [qualMatches, editionSupp, activeEdition])
 
   const activeQualZoneObj = useMemo(() => {
     if (!qualZones.length) return null
@@ -1999,6 +2076,48 @@ export default function TournamentBracketView({
                     )
                   })}
                 </div>
+              </div>
+            )
+          })()}
+
+          {activeEdition.kind === 'china_ko' && activeEdition.chinaData?.challenge && (() => {
+            const ch = activeEdition.chinaData.challenge
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  gap: '6px 16px',
+                  padding: '10px 0',
+                  marginBottom: 14,
+                  borderTop: '1.5px solid var(--ink)',
+                  borderBottom: '1px solid var(--line)',
+                }}
+              >
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700 }}>
+                  {ch.label || '头衔挑战赛'}：
+                  <button className="inline-player-link" style={{ fontWeight: ch.winner === ch.p1 ? 700 : 400 }} onClick={() => onJumpToPlayer && onJumpToPlayer(ch.p1)}>
+                    {ch.p1}
+                  </button>
+                  <span style={{ fontFamily: 'var(--font-mono)', margin: '0 8px', color: 'var(--accent)' }}>
+                    {ch.s1 && ch.s2 ? `${ch.s1}–${ch.s2}` : 'vs'}
+                  </span>
+                  <button className="inline-player-link" style={{ fontWeight: ch.winner === ch.p2 ? 700 : 400 }} onClick={() => onJumpToPlayer && onJumpToPlayer(ch.p2)}>
+                    {ch.p2}
+                  </button>
+                  {ch.winner && (
+                    <span style={{ marginLeft: 10, fontSize: 13, fontWeight: 600, color: 'var(--accent)' }}>
+                      （{ch.winner}夺冠）
+                    </span>
+                  )}
+                </div>
+                {ch.date && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>
+                    {ch.date}
+                  </span>
+                )}
               </div>
             )
           })()}

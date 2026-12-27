@@ -28,7 +28,7 @@ export default function WeiqiPage() {
           </div>
           <h1 className="display-h1">{WEIQI_COLUMN.title}</h1>
           <p className="dark-band-lead">
-            {WEIQI_COLUMN.subtitle}，集成GoRatings 1980–2026历史等级分档案（4,700条年度记录）与2010–2020全球围棋大赛档案（125届世界大赛与团体对抗交互图谱，含农心杯三国擂台赛、古李十番棋、申朴七番大战、498届历届冠亚军及中国围甲11季官方总榜）。
+            {WEIQI_COLUMN.subtitle}，集成GoRatings 1980–2026历史等级分档案（4,700条年度记录）与2010–2020全球及中国围棋大赛档案（221届世界大赛、团体对抗与中国国内/女子大赛交互图谱，含农心杯、天元/名人/倡棋/烂柯/阿含/棋圣/建桥杯、498届历届冠亚军及中国围甲11季官方总榜）。
           </p>
         </div>
       </section>
