@@ -686,7 +686,7 @@ export default function GoTournamentsExplorer() {
     }
   }, [])
 
-  const { editions, matches, cwqlStandings, cwqlRounds, cwqlSeasonsMeta, cwqlPlayoffs, tournamentInfo, meta } = useMemo(() => {
+  const { editions, matches, cwqlStandings, cwqlRounds, cwqlSeasonsMeta, cwqlPlayoffs, teamArchive, tournamentInfo, meta } = useMemo(() => {
     if (!raw) {
       return {
         editions: [],
@@ -695,6 +695,7 @@ export default function GoTournamentsExplorer() {
         cwqlRounds: {},
         cwqlSeasonsMeta: {},
         cwqlPlayoffs: {},
+        teamArchive: { nongshim: [], superMatches: [] },
         tournamentInfo: {},
         meta: null,
       }
@@ -706,6 +707,7 @@ export default function GoTournamentsExplorer() {
       cwqlRounds: raw.cwqlRounds || {},
       cwqlSeasonsMeta: raw.cwqlSeasonsMeta || {},
       cwqlPlayoffs: raw.cwqlPlayoffs || {},
+      teamArchive: raw.teamArchive || { nongshim: [], superMatches: [] },
       tournamentInfo: raw.tournamentInfo || {},
       meta: raw.meta || null,
     }
@@ -716,16 +718,26 @@ export default function GoTournamentsExplorer() {
     const map = new Map()
     for (const m of matches) {
       if (m.isQual === 1) continue
-      if (!['一类世界大赛', '二类世界赛', '世界女子大赛'].includes(m.level)) continue
-      const key = `${m.level}||${m.tournament}||${m.edition}`
+      if (!['一类世界大赛', '二类世界赛', '世界女子大赛', '世界团体与对抗', '人机大战'].includes(m.level)) continue
+      const displayLvl = m.level === '人机大战' ? '世界团体与对抗' : m.level
+      const key = `${displayLvl}||${m.tournament}||${m.edition}`
       map.set(`${m.tournament}||${m.edition}`, key)
       // Also support editions table naming like 国手山脉国际围棋赛(世界最强战)
       if (m.tournament === '国手山脉国际围棋赛') {
         map.set(`国手山脉国际围棋赛(世界最强战)||${m.edition}`, key)
       }
     }
+    for (const ns of teamArchive?.nongshim || []) {
+      const key = `世界团体与对抗||农心辛拉面杯||${ns.edition}`
+      map.set(`农心辛拉面杯||${ns.edition}`, key)
+      map.set(`农心杯||${ns.edition}`, key)
+    }
+    for (const sm of teamArchive?.superMatches || []) {
+      const key = `世界团体与对抗||${sm.tournament}||${sm.edition}`
+      map.set(`${sm.tournament}||${sm.edition}`, key)
+    }
     return map
-  }, [matches])
+  }, [matches, teamArchive])
 
   const jumpToBracket = (key) => {
     setSelectedBracketKey(key)
@@ -907,8 +919,8 @@ export default function GoTournamentsExplorer() {
       <div className="toolbar" style={{ marginBottom: 16 }}>
         <div className="tab-group" style={{ gap: '4px 20px' }}>
           {[
-            { id: 'brackets', label: '交互对阵图与赛程（98届）' },
-            { id: 'editions', label: '历届冠亚军总览（498届）' },
+            { id: 'brackets', label: `交互对阵图与赛程（${meta.bracketEditionCount}届）` },
+            { id: 'editions', label: `历届冠亚军总览（${meta.editionCount}届）` },
             { id: 'players', label: '棋手战绩与交手（H2H）' },
             { id: 'cwql', label: '中国围甲总榜与阵容（2010–2020）' },
           ].map((t) => (
@@ -931,6 +943,7 @@ export default function GoTournamentsExplorer() {
           matches={matches}
           editions={editions}
           tournamentInfo={tournamentInfo}
+          teamArchive={teamArchive}
           selectedKey={selectedBracketKey}
           onSelectKey={setSelectedBracketKey}
           onJumpToPlayer={jumpToPlayer}

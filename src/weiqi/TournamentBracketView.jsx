@@ -10,7 +10,13 @@ import {
   sliceBracketTree,
 } from './bracketUtils'
 
-const LEVEL_TABS = ['一类世界大赛', '世界女子大赛', '二类世界赛']
+const LEVEL_TABS = ['一类世界大赛', '世界团体与对抗', '世界女子大赛', '二类世界赛']
+
+const COUNTRY_META = {
+  CHN: { label: '中国', color: '#C06C54' },
+  KOR: { label: '韩国', color: '#4A6FA5' },
+  JPN: { label: '日本', color: '#5B8E7D' },
+}
 
 function formatResult(res) {
   if (!res) return '—'
@@ -636,10 +642,327 @@ function ThreeRevivalSvg({ model, selectedMatch, onSelectMatch }) {
   )
 }
 
+// Wide 960px SVG: Nongshim Cup 3-Country Remaining Players Curve + Gauntlet Streak Chain
+function NongshimGauntletSvg({ ns, onJumpToPlayer, onSelectGame }) {
+  const games = ns?.games || []
+  const decided = games.filter((g) => !g.isVoid)
+  const N = decided.length
+  if (!N) return null
+
+  // Compute remaining players (5 -> 0) after each decided game
+  const rem = { CHN: [5], KOR: [5], JPN: [5] }
+  let cur = { CHN: 5, KOR: 5, JPN: 5 }
+  for (const g of decided) {
+    const next = { ...cur }
+    if (g.loserCountry && next[g.loserCountry] > 0) {
+      next[g.loserCountry] -= 1
+    }
+    rem.CHN.push(next.CHN)
+    rem.KOR.push(next.KOR)
+    rem.JPN.push(next.JPN)
+    cur = next
+  }
+
+  // Group streaks (>= 2 wins) for bracket annotation
+  const streakRuns = []
+  let i = 0
+  while (i < N) {
+    let j = i
+    while (j + 1 < N && decided[j + 1].winner === decided[i].winner) j += 1
+    if (j > i) {
+      streakRuns.push({
+        start: i,
+        end: j,
+        len: j - i + 1,
+        player: decided[i].winner,
+        country: decided[i].winnerCountry,
+      })
+    }
+    i = j + 1
+  }
+
+  const W = 960
+  const H = 292
+  const padL = 56
+  const padR = 28
+  const chartTop = 36
+  const chartBot = 166
+  const innerW = W - padL - padR
+  const xStep = innerW / N
+  const xOf = (idx) => padL + idx * xStep
+  const yOf = (val, country) => {
+    const base = chartBot - (val / 5) * (chartBot - chartTop)
+    const jitter = country === 'CHN' ? -2 : country === 'JPN' ? 2 : 0
+    return base + jitter
+  }
+
+  const buildStepPath = (arr, country) => {
+    let d = `M ${xOf(0).toFixed(1)} ${yOf(arr[0], country).toFixed(1)}`
+    for (let k = 1; k < arr.length; k++) {
+      const xk = xOf(k).toFixed(1)
+      const yPrev = yOf(arr[k - 1], country).toFixed(1)
+      const yCur = yOf(arr[k], country).toFixed(1)
+      d += ` L ${xk} ${yPrev} L ${xk} ${yCur}`
+    }
+    return d
+  }
+
+  const stripY = 204
+  const cellW = Math.min(54, Math.max(40, innerW / N - 4))
+
+  return (
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: 8 }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700 }}>
+          三国擂台赛剩余人数演变与守擂连胜图（{ns.years} · 共{games.length}局）
+        </div>
+        <div style={{ display: 'flex', gap: 16, fontSize: 12, fontFamily: 'var(--font-mono)' }}>
+          {(['CHN', 'KOR', 'JPN']).map((c) => (
+            <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 14, height: 2.5, background: COUNTRY_META[c].color, display: 'inline-block' }} />
+              {COUNTRY_META[c].label} {ns.records[c].w}胜{ns.records[c].l}负
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        style={{ width: '100%', height: 'auto', display: 'block' }}
+        role="img"
+        aria-label={`农心辛拉面杯${ns.edition}三国剩余人数演变与连胜图`}
+      >
+        {/* Y gridlines 0..5 */}
+        {[0, 1, 2, 3, 4, 5].map((v) => {
+          const y = chartBot - (v / 5) * (chartBot - chartTop)
+          return (
+            <g key={v}>
+              <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="#ddd4c4" strokeDasharray={v === 0 ? undefined : '3 3'} strokeWidth={v === 0 ? 1.2 : 0.9} />
+              <text x={padL - 10} y={y + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="#5c554b">
+                {v}人
+              </text>
+            </g>
+          )
+        })}
+
+        {/* L-axis */}
+        <line x1={padL} x2={padL} y1={chartTop - 6} y2={chartBot} stroke="#2C3E50" strokeWidth="1.2" />
+
+        {/* X game labels */}
+        {decided.map((g, idx) => {
+          const x = xOf(idx + 1)
+          return (
+            <text key={g.gameNo} x={x} y={chartBot + 15} textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="#787166">
+              {g.label.replace('第', '').replace('局', '')}
+            </text>
+          )
+        })}
+        <text x={padL} y={chartBot + 15} textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="#787166">
+          开赛
+        </text>
+
+        {/* Step curves */}
+        {(['JPN', 'KOR', 'CHN']).map((c) => (
+          <path
+            key={c}
+            d={buildStepPath(rem[c], c)}
+            fill="none"
+            stroke={COUNTRY_META[c].color}
+            strokeWidth={ns.championCountry === c ? 2.6 : 1.9}
+            strokeLinejoin="miter"
+            opacity={ns.championCountry === c ? 1 : 0.85}
+          />
+        ))}
+
+        {/* End dots & labels */}
+        {(['CHN', 'KOR', 'JPN']).map((c) => {
+          const lastVal = rem[c][rem[c].length - 1]
+          const y = yOf(lastVal, c)
+          return (
+            <circle key={c} cx={xOf(N)} cy={y} r={ns.championCountry === c ? 4 : 3} fill={COUNTRY_META[c].color} />
+          )
+        })}
+
+        {/* Gauntlet Strip: Each decided game block */}
+        <text x={padL - 10} y={stripY + 20} textAnchor="end" fontSize="10.5" fontFamily="var(--font-mono)" fill="#5c554b">
+          胜方
+        </text>
+        {decided.map((g, idx) => {
+          const cx = padL + (idx + 0.5) * xStep
+          const bx = cx - cellW / 2
+          const col = COUNTRY_META[g.winnerCountry]?.color || '#7F8C8D'
+          const isCloser = idx === N - 1
+          return (
+            <g key={g.gameNo} style={{ cursor: 'pointer' }} onClick={() => onSelectGame && onSelectGame(g)}>
+              <rect
+                x={bx}
+                y={stripY}
+                width={cellW}
+                height={34}
+                fill="#faf6ee"
+                stroke={isCloser ? '#b83324' : col}
+                strokeWidth={isCloser ? 1.8 : 1.2}
+              />
+              <rect x={bx} y={stripY} width={cellW} height={4} fill={col} />
+              <text
+                x={cx}
+                y={stripY + 18}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight={isCloser || g.streak >= 3 ? 700 : 500}
+                fill="#191714"
+              >
+                {truncName(g.winner, 4)}
+              </text>
+              <text
+                x={cx}
+                y={stripY + 30}
+                textAnchor="middle"
+                fontSize="9.5"
+                fontFamily="var(--font-mono)"
+                fill={g.streak >= 3 ? '#b83324' : '#787166'}
+                fontWeight={g.streak >= 3 ? 700 : 400}
+              >
+                {isCloser ? '终结' : `${g.streak}胜`}
+              </text>
+            </g>
+          )
+        })}
+
+        {/* Multi-win streak brackets underneath */}
+        {streakRuns
+          .filter((r) => r.len >= 3)
+          .map((r) => {
+            const x1 = padL + (r.start + 0.15) * xStep
+            const x2 = padL + (r.end + 0.85) * xStep
+            const xm = (x1 + x2) / 2
+            const y0 = stripY + 42
+            const col = COUNTRY_META[r.country]?.color || '#8c6239'
+            return (
+              <g key={`${r.start}-${r.player}`} style={{ cursor: 'pointer' }} onClick={() => onJumpToPlayer && onJumpToPlayer(r.player)}>
+                <path
+                  d={`M ${x1} ${y0} L ${x1} ${y0 + 7} L ${x2} ${y0 + 7} L ${x2} ${y0}`}
+                  fill="none"
+                  stroke={col}
+                  strokeWidth="1.3"
+                />
+                <text x={xm} y={y0 + 21} textAnchor="middle" fontSize="11" fontWeight="700" fill={col}>
+                  {r.player} {r.len}连胜
+                </text>
+              </g>
+            )
+          })}
+      </svg>
+
+      {ns.note && (
+        <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>
+          备注：{ns.note}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Wide 960px SVG: Super-Match / Human-AI Series Score Progression
+function SuperMatchSeriesSvg({ title, p1, p2, games, onSelectGame }) {
+  if (!games?.length) return null
+  const N = games.length
+  const s1Arr = [0]
+  const s2Arr = [0]
+  let c1 = 0
+  let c2 = 0
+  for (const g of games) {
+    if (g.winner === p1) c1 += 1
+    else if (g.winner === p2) c2 += 1
+    s1Arr.push(c1)
+    s2Arr.push(c2)
+  }
+  const maxScore = Math.max(c1, c2, 3)
+
+  const W = 960
+  const H = 228
+  const padL = 56
+  const padR = 32
+  const chartTop = 32
+  const chartBot = 148
+  const innerW = W - padL - padR
+  const xStep = innerW / N
+  const xOf = (idx) => padL + idx * xStep
+  const yOf = (val, offset = 0) => chartBot - (val / maxScore) * (chartBot - chartTop) + offset
+
+  const stepPath = (arr, offset) => {
+    let d = `M ${xOf(0).toFixed(1)} ${yOf(arr[0], offset).toFixed(1)}`
+    for (let k = 1; k < arr.length; k++) {
+      d += ` L ${xOf(k).toFixed(1)} ${yOf(arr[k - 1], offset).toFixed(1)} L ${xOf(k).toFixed(1)} ${yOf(arr[k], offset).toFixed(1)}`
+    }
+    return d
+  }
+
+  const cardW = Math.min(92, Math.max(60, innerW / N - 8))
+
+  return (
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: 8 }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700 }}>
+          {title}比分进程图（最终 {p1} {c1}–{c2} {p2}）
+        </div>
+        <div style={{ display: 'flex', gap: 16, fontSize: 12, fontFamily: 'var(--font-mono)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 14, height: 2.5, background: '#4A6FA5', display: 'inline-block' }} />
+            {p1}（{c1}胜）
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 14, height: 2.5, background: '#C06C54', display: 'inline-block' }} />
+            {p2}（{c2}胜）
+          </span>
+        </div>
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label={`${title}比分进程图`}>
+        {Array.from({ length: maxScore + 1 }, (_, v) => v).map((v) => {
+          const y = yOf(v)
+          return (
+            <g key={v}>
+              <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="#ddd4c4" strokeDasharray={v === 0 ? undefined : '3 3'} strokeWidth={v === 0 ? 1.2 : 0.9} />
+              <text x={padL - 10} y={y + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="#5c554b">
+                {v}胜
+              </text>
+            </g>
+          )
+        })}
+        <line x1={padL} x2={padL} y1={chartTop - 4} y2={chartBot} stroke="#2C3E50" strokeWidth="1.2" />
+
+        <path d={stepPath(s2Arr, 1.5)} fill="none" stroke="#C06C54" strokeWidth="2.1" />
+        <path d={stepPath(s1Arr, -1.5)} fill="none" stroke="#4A6FA5" strokeWidth="2.5" />
+
+        {games.map((g, idx) => {
+          const cx = padL + (idx + 0.5) * xStep
+          const bx = cx - cardW / 2
+          const p1Won = g.winner === p1
+          const col = p1Won ? '#4A6FA5' : '#C06C54'
+          return (
+            <g key={g.gameNo || idx} style={{ cursor: 'pointer' }} onClick={() => onSelectGame && onSelectGame(g)}>
+              <rect x={bx} y={168} width={cardW} height={44} fill="#faf6ee" stroke={col} strokeWidth="1.3" />
+              <rect x={bx} y={168} width={cardW} height={4} fill={col} />
+              <text x={cx} y={185} textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="#787166">
+                {g.label || `第${idx + 1}局`}
+              </text>
+              <text x={cx} y={201} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#191714">
+                {truncName(g.winner, 6)}胜
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
 export default function TournamentBracketView({
   matches,
   editions,
   tournamentInfo,
+  teamArchive,
   selectedKey,
   onSelectKey,
   onJumpToPlayer,
@@ -655,6 +978,7 @@ export default function TournamentBracketView({
   const [suppCategory, setSuppCategory] = useState('全部')
   const [suppSearch, setSuppSearch] = useState('')
   const [suppSelectedIdx, setSuppSelectedIdx] = useState(0)
+  const [teamRoundFilter, setTeamRoundFilter] = useState('全部')
 
   // Lazily load comprehensive qualifying brackets supplement (43 KB gzipped) when entering qual tab
   useEffect(() => {
@@ -681,26 +1005,61 @@ export default function TournamentBracketView({
     const map = new Map()
     for (const m of matches) {
       if (m.isQual === 1) continue
-      if (!LEVEL_TABS.includes(m.level)) continue
-      const key = `${m.level}||${m.tournament}||${m.edition}`
+      const displayLvl = m.level === '人机大战' ? '世界团体与对抗' : m.level
+      if (!LEVEL_TABS.includes(displayLvl)) continue
+      const key = `${displayLvl}||${m.tournament}||${m.edition}`
       if (!map.has(key)) {
         map.set(key, {
           key,
-          level: m.level,
+          level: displayLvl,
+          rawLevel: m.level,
           tournament: m.tournament,
           edition: m.edition,
           year: m.year,
           startYear: extractStartYear(m.year),
           edNum: extractEditionNum(m.edition),
           mainCount: 0,
+          kind: m.level === '人机大战' ? 'core_series' : 'core',
         })
       }
       map.get(key).mainCount += 1
     }
+    for (const ns of teamArchive?.nongshim || []) {
+      const key = `世界团体与对抗||农心辛拉面杯||${ns.edition}`
+      map.set(key, {
+        key,
+        level: '世界团体与对抗',
+        rawLevel: '世界团体与对抗',
+        tournament: '农心辛拉面杯',
+        edition: ns.edition,
+        year: ns.years,
+        startYear: ns.year,
+        edNum: ns.editionNum,
+        mainCount: ns.games.length,
+        kind: 'nongshim',
+        nongshimData: ns,
+      })
+    }
+    for (const sm of teamArchive?.superMatches || []) {
+      const key = `世界团体与对抗||${sm.tournament}||${sm.edition}`
+      map.set(key, {
+        key,
+        level: '世界团体与对抗',
+        rawLevel: '世界团体与对抗',
+        tournament: sm.tournament,
+        edition: sm.edition,
+        year: String(sm.year),
+        startYear: sm.year,
+        edNum: sm.year,
+        mainCount: sm.games.length,
+        kind: 'super_match',
+        superMatchData: sm,
+      })
+    }
     return Array.from(map.values()).sort(
       (a, b) => b.startYear - a.startYear || b.edNum - a.edNum || a.tournament.localeCompare(b.tournament, 'zh-CN')
     )
-  }, [matches])
+  }, [matches, teamArchive])
 
   const activeEdition = useMemo(() => {
     if (selectedKey) {
@@ -737,13 +1096,16 @@ export default function TournamentBracketView({
 
   const { mainMatches, qualMatches, editionSummary } = useMemo(() => {
     if (!activeEdition) return { mainMatches: [], qualMatches: [], editionSummary: null }
+    if (activeEdition.kind === 'nongshim' || activeEdition.kind === 'super_match') {
+      return { mainMatches: [], qualMatches: [], editionSummary: null }
+    }
     const main = []
     const qual = []
     for (const m of matches) {
       if (
         m.tournament === activeEdition.tournament &&
         m.edition === activeEdition.edition &&
-        m.level === activeEdition.level
+        m.level === activeEdition.rawLevel
       ) {
         if (m.isQual === 1) qual.push(m)
         else main.push(m)
@@ -861,9 +1223,17 @@ export default function TournamentBracketView({
     setSuppCategory('全部')
     setSuppSearch('')
     setSuppSelectedIdx(0)
+    setTeamRoundFilter('全部')
   }
 
   const handleSelectLevel = (lvl) => {
+    if (lvl === '世界团体与对抗') {
+      const nsFirst = catalog.find((c) => c.level === lvl && c.tournament === '农心辛拉面杯')
+      if (nsFirst) {
+        handleSelectEdition(nsFirst.key)
+        return
+      }
+    }
     const first = catalog.find((c) => c.level === lvl)
     if (first) handleSelectEdition(first.key)
   }
@@ -951,18 +1321,20 @@ export default function TournamentBracketView({
               }}
               style={{ fontSize: 12.5 }}
             >
-              本赛（{mainMatches.length}局）
+              {activeEdition.kind === 'nongshim' ? '擂台赛程' : activeEdition.kind === 'super_match' ? '番棋对局' : '本赛'}（{activeEdition.mainCount}局）
             </button>
-            <button
-              className={`tab-btn ${stageMode === 'qual' ? 'active' : ''}`}
-              onClick={() => {
-                setStageMode('qual')
-                setSelectedMatch(null)
-              }}
-              style={{ fontSize: 12.5 }}
-            >
-              预选与外卡{totalQualBadgeCount > 0 ? `（${totalQualBadgeCount}局）` : editionSupp?.roster ? '（含出线名单）' : ''}
-            </button>
+            {activeEdition.kind !== 'nongshim' && activeEdition.kind !== 'super_match' && (
+              <button
+                className={`tab-btn ${stageMode === 'qual' ? 'active' : ''}`}
+                onClick={() => {
+                  setStageMode('qual')
+                  setSelectedMatch(null)
+                }}
+                style={{ fontSize: 12.5 }}
+              >
+                预选与外卡{totalQualBadgeCount > 0 ? `（${totalQualBadgeCount}局）` : editionSupp?.roster ? '（含出线名单）' : ''}
+              </button>
+            )}
           </div>
 
           {stageMode === 'main' && has64 && (
@@ -1004,6 +1376,21 @@ export default function TournamentBracketView({
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, margin: 0 }}>
             {activeEdition.tournament} {activeEdition.edition}（{activeEdition.year}）
           </h2>
+          {activeEdition.kind === 'nongshim' && activeEdition.nongshimData && (
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+              冠军 <strong style={{ color: 'var(--ink)' }}>{activeEdition.nongshimData.championCountryCn}队</strong>
+              （终结者：{activeEdition.nongshimData.closer}）
+              {activeEdition.nongshimData.maxStreak >= 3 && activeEdition.nongshimData.maxStreakPlayers?.length > 0
+                ? ` · 最高${activeEdition.nongshimData.maxStreak}连胜（${activeEdition.nongshimData.maxStreakPlayers.join('、')}）`
+                : ''}
+            </span>
+          )}
+          {activeEdition.kind === 'super_match' && activeEdition.superMatchData && (
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+              最终比分 <strong style={{ color: 'var(--ink)' }}>{activeEdition.superMatchData.winner} {activeEdition.superMatchData.score}</strong>
+              {' · '}{activeEdition.superMatchData.format}
+            </span>
+          )}
           {editionSummary && (
             <span style={{ fontSize: 13, color: 'var(--muted)' }}>
               冠军 <strong style={{ color: 'var(--ink)' }}>{editionSummary.champion}</strong>
@@ -1136,8 +1523,258 @@ export default function TournamentBracketView({
 
       {/* 4. Render MAIN DRAW or QUALIFYING View */}
       {stageMode === 'main' ? (
+        activeEdition.kind === 'nongshim' && activeEdition.nongshimData ? (
+          <div>
+            <NongshimGauntletSvg
+              ns={activeEdition.nongshimData}
+              onJumpToPlayer={onJumpToPlayer}
+              onSelectGame={(g) =>
+                setSelectedMatch({
+                  stage: `农心杯 ${activeEdition.edition} · ${g.label}`,
+                  p1: g.winner,
+                  p2: g.loser,
+                  s1: 1,
+                  s2: 0,
+                  winner: g.winner,
+                  isSeries: false,
+                  games: [
+                    {
+                      id: `ns-${activeEdition.edition}-${g.gameNo}`,
+                      round: g.label,
+                      date: g.date,
+                      black: '',
+                      white: '',
+                      winner: g.isVoid ? '无胜负' : g.winner,
+                      result: g.result,
+                      komi: '6目半',
+                      moves: '',
+                    },
+                  ],
+                })
+              }
+            />
+
+            <div className="section-bar" style={{ marginTop: 12, marginBottom: 12 }}>
+              <h3>本届擂台赛逐局明细（{activeEdition.nongshimData.games.length}局）</h3>
+              <span className="section-bar-meta">点击棋手姓名可查战绩与交手记录</span>
+            </div>
+            <div className="table-scroll">
+              <table className="editorial-table">
+                <thead>
+                  <tr>
+                    <th>局次</th>
+                    <th>日期</th>
+                    <th>赛地</th>
+                    <th>胜方</th>
+                    <th>负方</th>
+                    <th className="num">连胜</th>
+                    <th>胜负结果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeEdition.nongshimData.games.map((g) => (
+                    <tr key={g.gameNo}>
+                      <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{g.label}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, whiteSpace: 'nowrap' }}>{g.date || '—'}</td>
+                      <td style={{ fontSize: 12.5, color: 'var(--muted)' }}>{g.venue || '—'}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span style={{ color: COUNTRY_META[g.winnerCountry]?.color || 'var(--muted)', fontFamily: 'var(--font-mono)', fontSize: 11, marginRight: 5 }}>
+                          {COUNTRY_META[g.winnerCountry]?.label || g.winnerCountry}
+                        </span>
+                        <button
+                          className="inline-player-link"
+                          style={{ fontWeight: g.isVoid ? 400 : 700 }}
+                          onClick={() => onJumpToPlayer && onJumpToPlayer(g.winner)}
+                        >
+                          {g.winner}
+                        </button>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span style={{ color: COUNTRY_META[g.loserCountry]?.color || 'var(--muted)', fontFamily: 'var(--font-mono)', fontSize: 11, marginRight: 5 }}>
+                          {COUNTRY_META[g.loserCountry]?.label || g.loserCountry}
+                        </span>
+                        <button
+                          className="inline-player-link"
+                          onClick={() => onJumpToPlayer && onJumpToPlayer(g.loser)}
+                        >
+                          {g.loser}
+                        </button>
+                      </td>
+                      <td className="num" style={{ fontWeight: g.streak >= 3 ? 700 : 400, color: g.streak >= 3 ? '#b83324' : 'var(--muted)' }}>
+                        {g.isVoid ? '重赛' : g.streak >= 2 ? `${g.streak}连胜` : '1胜'}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{g.result}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : activeEdition.kind === 'super_match' && activeEdition.superMatchData ? (
+          <div>
+            <SuperMatchSeriesSvg
+              title={`${activeEdition.superMatchData.tournament}（${activeEdition.superMatchData.year}）`}
+              p1={activeEdition.superMatchData.p1}
+              p2={activeEdition.superMatchData.p2}
+              games={activeEdition.superMatchData.games}
+              onSelectGame={(g) =>
+                setSelectedMatch({
+                  stage: `${activeEdition.tournament} · ${g.label}`,
+                  p1: g.winner,
+                  p2: g.loser,
+                  s1: 1,
+                  s2: 0,
+                  winner: g.winner,
+                  isSeries: false,
+                  games: [
+                    {
+                      id: `sm-${activeEdition.tournament}-${g.gameNo}`,
+                      round: g.label,
+                      date: g.date,
+                      black: '',
+                      white: '',
+                      winner: g.winner,
+                      result: g.result,
+                      komi: '',
+                      moves: '',
+                    },
+                  ],
+                })
+              }
+            />
+
+            <div className="section-bar" style={{ marginTop: 12, marginBottom: 12 }}>
+              <h3>番棋逐局明细（{activeEdition.superMatchData.games.length}局）</h3>
+              <span className="section-bar-meta">{activeEdition.superMatchData.format}</span>
+            </div>
+            <div className="table-scroll">
+              <table className="editorial-table">
+                <thead>
+                  <tr>
+                    <th>局次</th>
+                    <th>日期</th>
+                    <th>赛地</th>
+                    <th>胜方</th>
+                    <th>负方</th>
+                    <th>胜负结果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeEdition.superMatchData.games.map((g) => (
+                    <tr key={g.gameNo}>
+                      <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{g.label}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, whiteSpace: 'nowrap' }}>{g.date}</td>
+                      <td style={{ fontSize: 12.5, color: 'var(--muted)' }}>{g.venue || '—'}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--accent)', whiteSpace: 'nowrap' }}>
+                        <button className="inline-player-link" style={{ fontWeight: 700 }} onClick={() => onJumpToPlayer && onJumpToPlayer(g.winner)}>
+                          {g.winner}
+                        </button>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <button className="inline-player-link" onClick={() => onJumpToPlayer && onJumpToPlayer(g.loser)}>
+                          {g.loser}
+                        </button>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{g.result}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
         <>
-          {bracketModel.mode === 'standard_ko' && (
+          {activeEdition.kind === 'core_series' && mainMatches.length > 0 && (() => {
+            const firstPlayers = getMatchPlayers(mainMatches[0])
+            const pA = mainMatches[0].winner || firstPlayers[0] || '胜方'
+            const pB = firstPlayers.find((x) => x !== pA) || mainMatches[0].loser || '对手'
+            const ordered = [...mainMatches].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+            return (
+              <SuperMatchSeriesSvg
+                title={`${activeEdition.tournament}（${activeEdition.year}）`}
+                p1={pA}
+                p2={pB}
+                games={ordered.map((g, idx) => ({ ...g, gameNo: idx + 1, label: g.round || `第${idx + 1}局` }))}
+                onSelectGame={(g) => {
+                  const [a, b] = getMatchPlayers(g)
+                  setSelectedMatch({
+                    stage: g.round,
+                    p1: a,
+                    p2: b,
+                    s1: g.winner === a ? 1 : 0,
+                    s2: g.winner === b ? 1 : 0,
+                    winner: g.winner,
+                    games: [g],
+                    isSeries: false,
+                  })
+                }}
+              />
+            )
+          })()}
+
+          {activeEdition.level === '世界团体与对抗' && activeEdition.kind === 'core' && mainMatches.length > 0 && (() => {
+            const rounds = ['全部', ...Array.from(new Set(mainMatches.map((g) => g.round || '未分轮次')))]
+            const shown = teamRoundFilter === '全部' ? mainMatches : mainMatches.filter((g) => (g.round || '未分轮次') === teamRoundFilter)
+            return (
+              <div style={{ marginBottom: 20 }}>
+                <div className="bracket-filter-row" style={{ marginBottom: 14, borderTop: 'none' }}>
+                  <span className="bracket-filter-label">轮次</span>
+                  <div className="tab-group" style={{ gap: '4px 12px' }}>
+                    {rounds.map((r) => (
+                      <button
+                        key={r}
+                        className={`tab-btn ${teamRoundFilter === r ? 'active' : ''}`}
+                        onClick={() => setTeamRoundFilter(r)}
+                      >
+                        {r}
+                        {r !== '全部' ? `（${mainMatches.filter((g) => (g.round || '未分轮次') === r).length}）` : `（${mainMatches.length}局）`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="qual-flat-grid">
+                  {shown.map((g) => {
+                    const [a, b] = getMatchPlayers(g)
+                    const aWin = g.winner === a
+                    const bWin = g.winner === b
+                    return (
+                      <button
+                        key={g.id}
+                        className="qual-flat-card"
+                        onClick={() =>
+                          setSelectedMatch({
+                            stage: g.round,
+                            p1: a,
+                            p2: b,
+                            s1: aWin ? 1 : 0,
+                            s2: bWin ? 1 : 0,
+                            winner: g.winner,
+                            games: [g],
+                            isSeries: false,
+                          })
+                        }
+                      >
+                        <div className="qual-flat-meta">
+                          <span>{g.round}</span>
+                          <span>{g.date || '—'}</span>
+                        </div>
+                        <div className="qual-flat-row">
+                          <span style={{ fontWeight: aWin ? 700 : 400, color: aWin ? 'var(--ink)' : 'var(--muted)' }}>{a}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{aWin ? '胜' : ''}</span>
+                        </div>
+                        <div className="qual-flat-row">
+                          <span style={{ fontWeight: bWin ? 700 : 400, color: bWin ? 'var(--ink)' : 'var(--muted)' }}>{b}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{bWin ? '胜' : ''}</span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+
+          {activeEdition.level !== '世界团体与对抗' && bracketModel.mode === 'standard_ko' && (
             <SmartBracketSvg
               tree={displayedTree}
               forceLinear={has64 && (sliceMode === 'upper' || sliceMode === 'lower')}
@@ -1302,7 +1939,7 @@ export default function TournamentBracketView({
             </div>
           )}
 
-          {bracketModel.mode === 'series_only' && (
+          {activeEdition.level !== '世界团体与对抗' && bracketModel.mode === 'series_only' && (
             <div className="top-rule-note" style={{ marginTop: 8 }}>
               <h3>{bracketModel.title}逐局明细</h3>
               <p style={{ marginBottom: 14 }}>
@@ -1374,6 +2011,7 @@ export default function TournamentBracketView({
             </table>
           </div>
         </>
+        )
       ) : (
         /* QUALIFYING VIEW: 1) Rules & Wildcards -> 2) Zone Bracket Diagrams -> 3) Detailed Qualifying Match Table */
         <div>
