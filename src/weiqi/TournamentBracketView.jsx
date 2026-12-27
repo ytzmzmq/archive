@@ -1429,7 +1429,8 @@ export default function TournamentBracketView({
   const qualZones = useMemo(() => {
     const map = new Map()
     for (const g of qualMatches) {
-      const z = g.qualZone || '综合预选'
+      let z = g.qualZone || '综合预选'
+      if (z === '台湾预选') z = '中华台北区预选赛'
       if (!map.has(z)) map.set(z, [])
       map.get(z).push(g)
     }
@@ -1442,9 +1443,10 @@ export default function TournamentBracketView({
         const matchCnt = editionSupp.groups.reduce((acc, g) => acc + (g.matches?.length || 0), 0)
         list.unshift({
           type: 'supp_groups',
-          zone: editionSupp.zoneName || `综合预选赛（${editionSupp.groups.length}组）`,
+          zone: editionSupp.zoneName || '综合预选赛',
           groups: editionSupp.groups,
           matchCount: matchCnt,
+          roster: Array.isArray(editionSupp.roster) ? editionSupp.roster : [],
         })
       } else if (Array.isArray(editionSupp.roster) && editionSupp.roster.length > 0) {
         const pCnt = editionSupp.roster.reduce((acc, r) => acc + (r.players?.length || 0), 0)
@@ -2454,61 +2456,74 @@ export default function TournamentBracketView({
 
               {/* A) Comprehensive World Open Qualifying Groups Supplement (421 full group trees!) */}
               {activeQualZoneObj?.type === 'supp_groups' && (() => {
-                const cats = ['全部', ...Array.from(new Set(activeQualZoneObj.groups.map((g) => g.category)))]
+                const rawCats = Array.from(new Set(activeQualZoneObj.groups.map((g) => g.category).filter(Boolean)))
+                const hasMultiCats = rawCats.length > 1
+                const hasMultiGroups = activeQualZoneObj.groups.length > 1
+                const cats = hasMultiCats ? ['全部', ...rawCats] : []
                 return (
                   <div>
-                    <div className="toolbar" style={{ paddingTop: 4, marginBottom: 12 }}>
-                      <div className="tab-group" style={{ gap: '4px 12px' }}>
-                        {cats.map((c) => (
-                          <button
-                            key={c}
-                            className={`tab-btn ${suppCategory === c ? 'active' : ''}`}
-                            onClick={() => {
-                              setSuppCategory(c)
-                              setSuppSelectedIdx(0)
-                            }}
-                          >
-                            {c}
-                            {c !== '全部'
-                              ? `（${activeQualZoneObj.groups.filter((g) => g.category === c).length}）`
-                              : `（${activeQualZoneObj.groups.length}组）`}
-                          </button>
-                        ))}
+                    {(hasMultiCats || hasMultiGroups) && (
+                      <div className="toolbar" style={{ paddingTop: 4, marginBottom: 12 }}>
+                        {hasMultiCats ? (
+                          <div className="tab-group" style={{ gap: '4px 12px' }}>
+                            {cats.map((c) => (
+                              <button
+                                key={c}
+                                className={`tab-btn ${suppCategory === c ? 'active' : ''}`}
+                                onClick={() => {
+                                  setSuppCategory(c)
+                                  setSuppSelectedIdx(0)
+                                }}
+                              >
+                                {c}
+                                {c !== '全部'
+                                  ? `（${activeQualZoneObj.groups.filter((g) => g.category === c).length}）`
+                                  : `（${activeQualZoneObj.groups.length}组）`}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="section-bar-meta">共{activeQualZoneObj.groups.length}组</span>
+                        )}
+                        {hasMultiGroups && (
+                          <div className="search-box" style={{ minWidth: 200 }}>
+                            <Search size={14} />
+                            <input
+                              type="text"
+                              value={suppSearch}
+                              onChange={(e) => {
+                                setSuppSearch(e.target.value)
+                                setSuppSelectedIdx(0)
+                              }}
+                              placeholder="搜棋手定位预选小组…"
+                              aria-label="搜索预选小组棋手"
+                            />
+                          </div>
+                        )}
                       </div>
-                      <div className="search-box" style={{ minWidth: 200 }}>
-                        <Search size={14} />
-                        <input
-                          type="text"
-                          value={suppSearch}
-                          onChange={(e) => {
-                            setSuppSearch(e.target.value)
-                            setSuppSelectedIdx(0)
-                          }}
-                          placeholder="搜棋手定位预选小组…"
-                          aria-label="搜索预选小组棋手"
-                        />
-                      </div>
-                    </div>
+                    )}
 
-                    {/* Group switcher strip */}
-                    <div className="bracket-filter-row" style={{ marginBottom: 16, borderTop: 'none' }}>
-                      <span className="bracket-filter-label">小组</span>
-                      <div className="tab-group" style={{ gap: '4px 10px' }}>
-                        {suppFilteredGroups.map((grp, idx) => (
-                          <button
-                            key={`${grp.label}-${idx}`}
-                            className={`tab-btn ${activeSuppGroup === grp ? 'active' : ''}`}
-                            onClick={() => {
-                              setSuppSelectedIdx(idx)
-                              setSelectedMatch(null)
-                            }}
-                            style={{ fontSize: 12.5 }}
-                          >
-                            {grp.label}·{grp.qualifier}
-                          </button>
-                        ))}
+                    {/* Group switcher strip (only when 2+ groups exist) */}
+                    {hasMultiGroups && (
+                      <div className="bracket-filter-row" style={{ marginBottom: 16, borderTop: 'none' }}>
+                        <span className="bracket-filter-label">小组</span>
+                        <div className="tab-group" style={{ gap: '4px 10px' }}>
+                          {suppFilteredGroups.map((grp, idx) => (
+                            <button
+                              key={`${grp.label}-${idx}`}
+                              className={`tab-btn ${activeSuppGroup === grp ? 'active' : ''}`}
+                              onClick={() => {
+                                setSuppSelectedIdx(idx)
+                                setSelectedMatch(null)
+                              }}
+                              style={{ fontSize: 12.5 }}
+                            >
+                              {grp.label}·{grp.qualifier}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Interactive SVG Bracket Tree for Selected Qualifying Group */}
                     {activeSuppGroup && activeSuppTree && (
@@ -2519,7 +2534,7 @@ export default function TournamentBracketView({
                         onSelectPlayer={setActivePlayer}
                         selectedMatch={selectedMatch}
                         onSelectMatch={setSelectedMatch}
-                        title={`${activeSuppGroup.label}（${activeSuppGroup.category}）预选对阵图 · 出线棋手：${activeSuppGroup.qualifier}`}
+                        title={`${activeSuppGroup.label}${activeSuppGroup.category && activeSuppGroup.category !== activeSuppGroup.label ? `（${activeSuppGroup.category}）` : ''}预选对阵图 · 出线：${activeSuppGroup.qualifier}`}
                       />
                     )}
 
@@ -2562,55 +2577,98 @@ export default function TournamentBracketView({
                       </>
                     )}
 
-                    {/* All Groups Qualifier Summary Matrix */}
-                    <div className="section-bar" style={{ marginTop: 16, marginBottom: 12 }}>
-                      <h3>本届综合预选全部分组出线总览（{suppFilteredGroups.length}组）</h3>
-                      <span className="section-bar-meta">点击任意组别查看对应对阵树</span>
-                    </div>
-                    <div className="table-scroll">
-                      <table className="editorial-table">
-                        <thead>
-                          <tr>
-                            <th>分组</th>
-                            <th>类别</th>
-                            <th>出线棋手</th>
-                            <th>出线决赛对阵</th>
-                            <th className="num">收录局数</th>
-                            <th style={{ textAlign: 'right' }}>查看</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {suppFilteredGroups.map((grp, idx) => {
-                            const maxR = Math.max(...grp.matches.map((m) => m[0]))
-                            const fin = grp.matches.find((m) => m[0] === maxR)
-                            return (
-                              <tr key={`${grp.label}-${idx}`}>
-                                <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{grp.label}</td>
-                                <td style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{grp.category}</td>
-                                <td style={{ fontWeight: 700, color: 'var(--accent)' }}>
-                                  <button className="inline-player-link" onClick={() => onJumpToPlayer && onJumpToPlayer(grp.qualifier)}>
-                                    {grp.qualifier}
-                                  </button>
-                                </td>
-                                <td>{fin ? `${fin[1]} vs ${fin[2]}` : '—'}</td>
-                                <td className="num">{grp.matches.length}</td>
-                                <td style={{ textAlign: 'right' }}>
-                                  <button
-                                    className="tool-copy-btn"
-                                    onClick={() => {
-                                      setSuppSelectedIdx(idx)
-                                      setSelectedMatch(null)
-                                    }}
-                                  >
-                                    对阵图 ↑
-                                  </button>
-                                </td>
+                    {/* All Groups Qualifier Summary Matrix (only when 2+ groups exist) */}
+                    {hasMultiGroups && (
+                      <>
+                        <div className="section-bar" style={{ marginTop: 16, marginBottom: 12 }}>
+                          <h3>本届综合预选全部分组出线总览（{suppFilteredGroups.length}组）</h3>
+                          <span className="section-bar-meta">点击任意组别查看对应对阵树</span>
+                        </div>
+                        <div className="table-scroll">
+                          <table className="editorial-table">
+                            <thead>
+                              <tr>
+                                <th>分组</th>
+                                <th>类别</th>
+                                <th>出线棋手</th>
+                                <th>出线决赛对阵</th>
+                                <th className="num">收录局数</th>
+                                <th style={{ textAlign: 'right' }}>查看</th>
                               </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                            </thead>
+                            <tbody>
+                              {suppFilteredGroups.map((grp, idx) => {
+                                const maxR = Math.max(...grp.matches.map((m) => m[0]))
+                                const fin = grp.matches.find((m) => m[0] === maxR)
+                                return (
+                                  <tr key={`${grp.label}-${idx}`}>
+                                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{grp.label}</td>
+                                    <td style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{grp.category}</td>
+                                    <td style={{ fontWeight: 700, color: 'var(--accent)' }}>
+                                      <button className="inline-player-link" onClick={() => onJumpToPlayer && onJumpToPlayer(grp.qualifier)}>
+                                        {grp.qualifier}
+                                      </button>
+                                    </td>
+                                    <td>{fin ? `${fin[1]} vs ${fin[2]}` : '—'}</td>
+                                    <td className="num">{grp.matches.length}</td>
+                                    <td style={{ textAlign: 'right' }}>
+                                      <button
+                                        className="tool-copy-btn"
+                                        onClick={() => {
+                                          setSuppSelectedIdx(idx)
+                                          setSelectedMatch(null)
+                                        }}
+                                      >
+                                        对阵图 ↑
+                                      </button>
+                                    </td>
+                                  </tr>
+                                )
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
+
+                    {/* Optional seed/qualifier roster attached alongside group trees */}
+                    {activeQualZoneObj.roster?.length > 0 && (
+                      <>
+                        <div className="section-bar" style={{ marginTop: 16, marginBottom: 12 }}>
+                          <h3>各国种子与出线全名单</h3>
+                          <span className="section-bar-meta">点击棋手查战绩</span>
+                        </div>
+                        <div className="table-scroll">
+                          <table className="editorial-table">
+                            <thead>
+                              <tr>
+                                <th>分组 / 协会</th>
+                                <th>出线与代表棋手名单</th>
+                                <th className="num">人数</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {activeQualZoneObj.roster.map((row) => (
+                                <tr key={row.group}>
+                                  <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{row.group}</td>
+                                  <td style={{ lineHeight: 1.8 }}>
+                                    {row.players.map((p, idx) => (
+                                      <span key={`${p}-${idx}`}>
+                                        {idx > 0 ? '、' : ''}
+                                        <button className="inline-player-link" onClick={() => onJumpToPlayer && onJumpToPlayer(p.replace(/[（(].*$/, ''))}>
+                                          {p}
+                                        </button>
+                                      </span>
+                                    ))}
+                                  </td>
+                                  <td className="num">{row.players.length}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )
               })()}
