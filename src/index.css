@@ -880,6 +880,11 @@ button {
   border-bottom: 1px solid var(--hairline);
 }
 
+.monograph-issue--monthly {
+  border-top: 2px solid var(--accent);
+  margin-top: -1px;
+}
+
 .monograph-issue-meta {
   display: flex;
   justify-content: space-between;
@@ -890,6 +895,28 @@ button {
   font-size: 12px;
   color: var(--muted);
   margin-bottom: 10px;
+}
+
+.period-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 7px;
+  margin-right: 10px;
+  background: transparent;
+  vertical-align: 1px;
+}
+
+.period-stamp--monthly {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.period-stamp--weekly {
+  color: var(--muted);
+  border: 1px solid var(--hairline);
 }
 
 .monograph-issue h2 {

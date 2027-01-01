@@ -32,7 +32,10 @@ const EXTERNAL_PROFILES = [
 ]
 
 export default function HomePage({ onNavigate }) {
-  const latestWeekly = WEEKLY_ISSUES[0]
+  const monthlyIssues = WEEKLY_ISSUES.filter((w) => w.period === 'monthly')
+  const weeklyIssues = WEEKLY_ISSUES.filter((w) => w.period !== 'monthly')
+  const latestMonthly = monthlyIssues[0]
+  const latestWeekly = weeklyIssues[0]
 
   const byId = (id) => FOOTBALL_ARTICLES.find((a) => a.id === id)
   const ueclOverview = byId('uecl-non-top5-overview')
@@ -78,6 +81,18 @@ export default function HomePage({ onNavigate }) {
           },
         ]
       : []),
+    ...(latestMonthly
+      ? [
+          {
+            cat: `月报 · ${latestMonthly.issueNo}`,
+            date: latestMonthly.date,
+            title: latestMonthly.title,
+            sub: latestMonthly.summary,
+            route: '/weekly',
+            navOptions: { period: 'monthly', issueId: latestMonthly.id },
+          },
+        ]
+      : []),
     ...(latestWeekly
       ? [
           {
@@ -86,6 +101,7 @@ export default function HomePage({ onNavigate }) {
             title: latestWeekly.title,
             sub: latestWeekly.summary,
             route: '/weekly',
+            navOptions: { period: 'weekly', issueId: latestWeekly.id },
           },
         ]
       : []),
@@ -175,8 +191,12 @@ export default function HomePage({ onNavigate }) {
             <strong>{FOOTBALL_ARTICLES.length} 篇 / 322 人次</strong>
           </div>
           <div className="hub-colophon-row">
-            <span>科研与财经周报</span>
-            <strong>{WEEKLY_ISSUES.length} 期（持续同步）</strong>
+            <span>科研与财经简报</span>
+            <strong>
+              {monthlyIssues.length > 0
+                ? `${monthlyIssues.length}期月报 / ${weeklyIssues.length}期周报`
+                : `${weeklyIssues.length}期周报`}
+            </strong>
           </div>
           <div className="hub-colophon-row">
             <span>围棋理论与赛事库</span>
@@ -215,9 +235,9 @@ export default function HomePage({ onNavigate }) {
             <div className="channel-rule" style={{ background: '#9a3412' }} />
             <div className="channel-num">02</div>
             <div className="channel-theme-label">ARCHIVAL MONOGRAPH · 暖纸研究简报</div>
-            <h2 className="channel-title">周报汇总</h2>
+            <h2 className="channel-title">周报与月报</h2>
             <p className="channel-desc">
-              聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。
+              聚合科研前沿与财经宏观的月度总结与周度简报，整理前沿进展、全球宏观主线、关键时间线与跨期跟踪清单。
             </p>
           </div>
           <div className="channel-action">
@@ -284,10 +304,10 @@ export default function HomePage({ onNavigate }) {
           <div
             key={item.title}
             className="index-row"
-            onClick={() => onNavigate(item.route)}
+            onClick={() => onNavigate(item.route, item.navOptions)}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && onNavigate(item.route)}
+            onKeyDown={(e) => e.key === 'Enter' && onNavigate(item.route, item.navOptions)}
           >
             <div className="index-row-cat">{item.cat}</div>
             <div>

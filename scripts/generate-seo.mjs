@@ -267,14 +267,19 @@ function writeOut(relPath, content) {
 }
 
 const sortedArticles = [...FOOTBALL_ARTICLES].sort((a, b) => b.date.localeCompare(a.date))
-const latestDate = sortedArticles[0]?.date || '2026-12-21'
+const MONTHLY_ISSUES = WEEKLY_ISSUES.filter((w) => w.period === 'monthly')
+const WEEKLY_ONLY_ISSUES = WEEKLY_ISSUES.filter((w) => w.period !== 'monthly')
+const latestDate =
+  [sortedArticles[0]?.date, WEEKLY_ISSUES[0]?.date, ESSAYS_LIST[0]?.date]
+    .filter(Boolean)
+    .sort((a, b) => b.localeCompare(a))[0] || '2026-12-21'
 const sitemapUrls = []
 
 // 1. Home page (dist/index.html)
 {
   const url = `${SITE_URL}/`
   sitemapUrls.push({ loc: url, lastmod: latestDate, priority: '1.0' })
-  const homeBody = `<main><h1>${SITE_NAME}</h1><p>S04LEIVIL的足球数据盘点、科研财经周报与围棋理论笔记。</p><nav><ul><li><a href="./football/">足球数据档案（${sortedArticles.length}篇）</a></li><li><a href="./weekly/">周报汇总（${WEEKLY_ISSUES.length}期）</a></li><li><a href="./weiqi/">瞎说围棋理论与GoRatings历史榜</a></li></ul></nav><section><h2>足球数据档案目录</h2><ul>${sortedArticles
+  const homeBody = `<main><h1>${SITE_NAME}</h1><p>S04LEIVIL的足球数据盘点、科研财经周报与月报、围棋理论笔记、开源工具与我的随笔。</p><nav><ul><li><a href="./football/">足球数据档案（${sortedArticles.length}篇）</a></li><li><a href="./weekly/">周报与月报（${MONTHLY_ISSUES.length}期月报 / ${WEEKLY_ONLY_ISSUES.length}期周报）</a></li><li><a href="./weiqi/">瞎说围棋理论与GoRatings历史榜</a></li></ul></nav><section><h2>足球数据档案目录</h2><ul>${sortedArticles
     .map((a) => `<li><a href="./football/${a.id}/">${escHtml(a.title)}</a>（${a.date}）— ${escHtml(a.summary)}</li>`)
     .join('')}</ul></section></main>`
   const jsonLd = {
@@ -299,7 +304,7 @@ const sitemapUrls = []
     buildPageHtml({
       relDepth: 0,
       title: `${SITE_NAME} | ${AUTHOR}`,
-      description: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报与围棋理论笔记。',
+      description: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报与月报、围棋理论笔记、开源工具与我的随笔。',
       canonicalUrl: url,
       jsonLd,
       bodyHtml: homeBody,
@@ -387,25 +392,35 @@ for (const art of sortedArticles) {
   )
 }
 
-// 4. Weekly Digest (dist/weekly/index.html)
+// 4. Weekly & Monthly Digest (dist/weekly/index.html)
 {
   const url = `${SITE_URL}/weekly/`
   const weeklyDate = WEEKLY_ISSUES[0]?.date || latestDate
   sitemapUrls.push({ loc: url, lastmod: weeklyDate, priority: '0.8' })
-  const body = `<main><h1>周报汇总</h1><p>聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。</p>${WEEKLY_ISSUES.map(
-    (w) => `<article><h2>${escHtml(w.title)}（${escHtml(w.date)}）</h2><p>${escHtml(w.summary)}</p></article>`
-  ).join('')}</main>`
+  const renderSection = (heading, list) =>
+    list.length > 0
+      ? `<section><h2>${heading}</h2>${list
+          .map(
+            (w) =>
+              `<article><h3>${escHtml(w.title)}（${escHtml(w.date)}）</h3><p>${escHtml(w.summary)}</p></article>`
+          )
+          .join('')}</section>`
+      : ''
+  const body = `<main><h1>月度总结与周度简报</h1><p>聚合科研前沿与财经宏观的月度总结与周度简报，整理前沿进展、全球宏观主线、关键时间线与跨期跟踪清单。</p>${renderSection(
+    '月度总结',
+    MONTHLY_ISSUES
+  )}${renderSection('周度简报', WEEKLY_ONLY_ISSUES)}</main>`
   writeOut(
     'weekly/index.html',
     buildPageHtml({
       relDepth: 1,
-      title: `周报汇总 | ${SITE_NAME}`,
-      description: '聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。',
+      title: `周报与月报 | ${SITE_NAME}`,
+      description: '聚合科研前沿与财经宏观的月度总结与周度简报，整理前沿进展、全球宏观主线、关键时间线与跨期跟踪清单。',
       canonicalUrl: url,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: `周报汇总 | ${SITE_NAME}`,
+        name: `周报与月报 | ${SITE_NAME}`,
         url,
         inLanguage: 'zh-CN',
       },
@@ -642,7 +657,7 @@ writeOut('sitemap.xml', sitemapXml)
 const llmsTxt = [
   `# ${SITE_NAME} (${AUTHOR})`,
   '',
-  `> S04LEIVIL的个人公开多主题静态档案馆，包含足球跨赛季结构化数据盘点、科研财经周报与围棋组合博弈理论笔记。完整纯文本内容见 ${SITE_URL}/llms-full.txt 。`,
+  `> S04LEIVIL的个人公开多主题静态档案馆，包含足球跨赛季结构化数据盘点、科研财经周报与月报、围棋组合博弈理论笔记、开源工具与随笔。完整纯文本内容见 ${SITE_URL}/llms-full.txt 。`,
   '',
   '## 足球数据档案（Football Data Archive）',
   ...sortedArticles.map(
@@ -654,8 +669,8 @@ const llmsTxt = [
   `- [2010–2020全球围棋大赛核心JSON数据集](${SITE_URL}/data/go_tournaments_2010_2020.json)`,
   `- [GoRatings 1980–2026 Top 100 CSV 原始数据](${SITE_URL}/data/goratings_top100_by_year.csv)`,
   '',
-  '## 科研与财经周报',
-  `- [周报汇总](${SITE_URL}/weekly/): 共${WEEKLY_ISSUES.length}期，最新一期：${WEEKLY_ISSUES[0]?.title || ''}（${WEEKLY_ISSUES[0]?.date || ''}）。`,
+  '## 科研与财经周报与月报',
+  `- [周报与月报](${SITE_URL}/weekly/): 共${MONTHLY_ISSUES.length}期月报、${WEEKLY_ONLY_ISSUES.length}期周报，最新一期：${WEEKLY_ISSUES[0]?.title || ''}（${WEEKLY_ISSUES[0]?.date || ''}）。`,
   '',
   '## 开源工具（Open Source Tools）',
   ...TOOLS_CATALOG.map(
@@ -725,13 +740,24 @@ llmsFullParts.push(
 )
 llmsFullParts.push('')
 
-llmsFullParts.push('---', '', '## 三、科研与财经周报', '')
+llmsFullParts.push('---', '', '## 三、科研与财经周报与月报', '')
 llmsFullParts.push(`页面链接：${SITE_URL}/weekly/`)
 llmsFullParts.push('')
-for (const w of WEEKLY_ISSUES) {
-  llmsFullParts.push(`### ${w.title}（${w.date}）`)
-  llmsFullParts.push(w.summary || '')
-  llmsFullParts.push('')
+if (MONTHLY_ISSUES.length > 0) {
+  llmsFullParts.push('### 月度总结', '')
+  for (const m of MONTHLY_ISSUES) {
+    llmsFullParts.push(`#### ${m.title}（${m.date}）`)
+    llmsFullParts.push(m.summary || '')
+    llmsFullParts.push('')
+  }
+}
+if (WEEKLY_ONLY_ISSUES.length > 0) {
+  llmsFullParts.push('### 周度简报', '')
+  for (const w of WEEKLY_ONLY_ISSUES) {
+    llmsFullParts.push(`#### ${w.title}（${w.date}）`)
+    llmsFullParts.push(w.summary || '')
+    llmsFullParts.push('')
+  }
 }
 
 llmsFullParts.push('---', '', '## 四、开源工具', '')

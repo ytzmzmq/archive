@@ -85,8 +85,8 @@ function getRouteMeta(route) {
   }
   if (route.section === 'weekly') {
     return {
-      title: `周报汇总 | ${site}`,
-      desc: '聚合科研前沿与财经宏观周度摘要，整理年度前沿进展、全球宏观主线与跨周跟踪清单。',
+      title: `周报与月报 | ${site}`,
+      desc: '聚合科研前沿与财经宏观的月度总结与周度简报，整理前沿进展、全球宏观主线、关键时间线与跨期跟踪清单。',
     }
   }
   if (route.section === 'weiqi') {
@@ -121,12 +121,13 @@ function getRouteMeta(route) {
   }
   return {
     title: site,
-    desc: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报、围棋理论笔记、开源工具与我的随笔。',
+    desc: '经纬录——边角料档案馆：S04LEIVIL的足球数据盘点、科研财经周报与月报、围棋理论笔记、开源工具与我的随笔。',
   }
 }
 
 export default function App() {
   const [route, setRoute] = useState(parseRoute)
+  const [weeklyFocus, setWeeklyFocus] = useState({ period: 'all', issueId: null, nonce: 0 })
 
   useEffect(() => {
     const onRouteChange = () => {
@@ -149,8 +150,15 @@ export default function App() {
     if (metaDesc) metaDesc.setAttribute('content', desc)
   }, [route])
 
-  const navigate = (path) => {
+  const navigate = (path, options = null) => {
     const clean = normalizePath(path)
+    if (clean === '/weekly') {
+      setWeeklyFocus((prev) => ({
+        period: options?.period || 'all',
+        issueId: options?.issueId || null,
+        nonce: prev.nonce + 1,
+      }))
+    }
     if (window.location.protocol === 'file:') {
       window.location.hash = clean
       return
@@ -197,7 +205,7 @@ export default function App() {
               className={`nav-item ${route.section === 'weekly' ? 'active' : ''}`}
               onClick={() => navigate('/weekly')}
             >
-              周报汇总
+              周报与月报
             </button>
             <button
               className={`nav-item ${route.section === 'weiqi' ? 'active' : ''}`}
@@ -229,7 +237,13 @@ export default function App() {
         {route.section === 'football' && route.articleId && (
           <FootballArticle articleId={route.articleId} onBack={() => navigate('/football')} />
         )}
-        {route.section === 'weekly' && <WeeklyPage />}
+        {route.section === 'weekly' && (
+          <WeeklyPage
+            key={weeklyFocus.nonce}
+            initialPeriod={weeklyFocus.period}
+            initialIssueId={weeklyFocus.issueId}
+          />
+        )}
         {route.section === 'weiqi' && <WeiqiPage />}
         {route.section === 'tools' && !route.articleId && (
           <ToolsIndex onOpenTool={(id) => navigate(`/tools/${id}`)} />

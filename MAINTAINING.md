@@ -10,7 +10,7 @@
 src/
   hub/          # 首页总览（HomePage.jsx，瑞士编辑部期刊风）
   football/     # 足球数据档案（FootballIndex, FootballArticle, SciCharts, data/football.js）
-  weekly/       # 周报汇总（WeeklyPage, data/weekly.json）
+  weekly/       # 周报与月报汇总（WeeklyPage, data/weekly.json，分月度总结与周度简报）
   weiqi/        # 围棋理论与GoRatings历史榜（WeiqiPage, GoRatingsExplorer, data/weiqi.js）
   tools/        # 开源工具目录与详情（ToolsIndex, ToolsPage, ToolMarkdown, data/tools.js, data/animalExpGuides.js）
   essays/       # 我的随笔与长谈录（EssaysIndex, EssayArticle, data/essays.js）
@@ -19,7 +19,7 @@ src/
 public/
   downloads/    # 开源工具静态分发包（经脱敏核验）
 scripts/
-  sync-weekly.mjs   # prebuild：从 .env.local 的 WEEKLY_SOURCE_DIR 同步周报
+  sync-weekly.mjs   # prebuild：从 .env.local 的 WEEKLY_SOURCE_DIR 与 MONTHLY_SOURCE_DIR 同步周报与月报
   generate-seo.mjs  # postbuild：预渲染全部独立HTML页 + robots.txt + sitemap.xml + llms.txt / llms-full.txt
 local-data/         # 仅本地保留的原始抓取JSON/CSV与外部平台草稿（经 .git/info/exclude 忽略，不推送）
 ```

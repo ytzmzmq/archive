@@ -2,6 +2,10 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import WEEKLY_ISSUES from './data/weekly.json'
 
+function getPeriod(issue) {
+  return issue.period === 'monthly' ? 'monthly' : 'weekly'
+}
+
 function renderInline(text) {
   const tokens = []
   let rest = text
@@ -87,7 +91,9 @@ function MarkdownProse({ markdown }) {
         continue
       }
       if (/^(\s*[-*]\s+|\s*\d+\.\s+)/.test(line)) {
-        const isOrdered = /^\s*\d+\.\s+/.test(line)
+        const olMatch = line.match(/^\s*(\d+)\.\s+/)
+        const isOrdered = Boolean(olMatch)
+        const start = olMatch ? Number(olMatch[1]) : 1
         const items = []
         while (i < lines.length && /^(\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i])) {
           const cur = lines[i]
@@ -96,7 +102,7 @@ function MarkdownProse({ markdown }) {
           items.push({ indent, text })
           i++
         }
-        out.push({ type: isOrdered ? 'ol' : 'ul', items })
+        out.push({ type: isOrdered ? 'ol' : 'ul', start, items })
         continue
       }
       const para = [trimmed]
@@ -151,7 +157,6 @@ function MarkdownProse({ markdown }) {
         }
         if (b.type === 'ol' || b.type === 'ul') {
           const Tag = b.type
-          // Group nested indented bullets cleanly under their parent list item
           const grouped = []
           for (const it of b.items) {
             if (it.indent >= 2 && grouped.length > 0) {
@@ -161,7 +166,7 @@ function MarkdownProse({ markdown }) {
             }
           }
           return (
-            <Tag key={idx} className="md-list">
+            <Tag key={idx} className="md-list" start={b.type === 'ol' && b.start > 1 ? b.start : undefined}>
               {grouped.map((g, gi) => (
                 <li key={gi}>
                   {renderInline(g.text)}
@@ -183,22 +188,40 @@ function MarkdownProse({ markdown }) {
   )
 }
 
-export default function WeeklyPage() {
-  const [selectedTag, setSelectedTag] = useState('全部')
+export default function WeeklyPage({ initialPeriod = 'all', initialIssueId = null }) {
+  const [selectedPeriod, setSelectedPeriod] = useState(initialPeriod)
   const [query, setQuery] = useState('')
-  const [expandedIds, setExpandedIds] = useState(() =>
-    WEEKLY_ISSUES.length > 0 ? { [WEEKLY_ISSUES[0].id]: true } : {}
-  )
+  const [expandedIds, setExpandedIds] = useState(() => {
+    if (initialIssueId) return { [initialIssueId]: true }
+    const pool =
+      initialPeriod === 'all'
+        ? WEEKLY_ISSUES
+        : WEEKLY_ISSUES.filter((w) => getPeriod(w) === initialPeriod)
+    return pool.length > 0 ? { [pool[0].id]: true } : {}
+  })
 
-  const allTags = useMemo(() => {
-    const s = new Set(['全部'])
-    WEEKLY_ISSUES.forEach((w) => w.tags.forEach((t) => s.add(t)))
-    return Array.from(s)
+  const counts = useMemo(() => {
+    let monthly = 0
+    let weekly = 0
+    WEEKLY_ISSUES.forEach((w) => {
+      if (getPeriod(w) === 'monthly') monthly += 1
+      else weekly += 1
+    })
+    return { all: WEEKLY_ISSUES.length, monthly, weekly }
   }, [])
+
+  const periodTabs = useMemo(
+    () => [
+      { key: 'all', label: `全部（${counts.all}）` },
+      { key: 'monthly', label: `月度总结（${counts.monthly}）` },
+      { key: 'weekly', label: `周度简报（${counts.weekly}）` },
+    ],
+    [counts]
+  )
 
   const filtered = useMemo(() => {
     return WEEKLY_ISSUES.filter((w) => {
-      if (selectedTag !== '全部' && !w.tags.includes(selectedTag)) return false
+      if (selectedPeriod !== 'all' && getPeriod(w) !== selectedPeriod) return false
       if (query.trim()) {
         const q = query.toLowerCase()
         return (
@@ -209,7 +232,21 @@ export default function WeeklyPage() {
       }
       return true
     })
-  }, [selectedTag, query])
+  }, [selectedPeriod, query])
+
+  const handleSelectPeriod = (nextPeriod) => {
+    setSelectedPeriod(nextPeriod)
+    const nextList =
+      nextPeriod === 'all'
+        ? WEEKLY_ISSUES
+        : WEEKLY_ISSUES.filter((w) => getPeriod(w) === nextPeriod)
+    if (nextList.length > 0) {
+      setExpandedIds((prev) => {
+        const hasOpen = nextList.some((item) => prev[item.id])
+        return hasOpen ? prev : { ...prev, [nextList[0].id]: true }
+      })
+    }
+  }
 
   const toggleExpand = (id) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -219,32 +256,34 @@ export default function WeeklyPage() {
     <div className="wrap-narrow" style={{ paddingBottom: 64 }}>
       <section className="monograph-header">
         <div className="eyebrow">
-          <span>DOSSIER 02 — WEEKLY MONOGRAPH</span>
+          <span>DOSSIER 02 — PERIODICAL MONOGRAPH</span>
           <span>/</span>
-          <span>科研与财经周报汇总</span>
+          <span>科研与财经月报与周报</span>
         </div>
-        <h1 className="display-h1">周度简报与跨周跟踪</h1>
+        <h1 className="display-h1">月度总结与周度简报</h1>
         <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>
-          聚合每周科研前沿、财经宏观主线与跨周持续跟踪清单，以纸面研究简报排印归档。
+          按月度总结与周度简报分卷归档科研前沿、财经宏观主线、关键时间线与跨期跟踪清单。
         </p>
       </section>
 
       <div className="toolbar">
-        <div className="tab-group">
-          {allTags.map((tag) => (
+        <div className="tab-group" role="tablist" aria-label="期别筛选">
+          {periodTabs.map((tab) => (
             <button
-              key={tag}
-              className={`tab-btn ${selectedTag === tag ? 'active' : ''}`}
-              onClick={() => setSelectedTag(tag)}
+              key={tab.key}
+              role="tab"
+              aria-selected={selectedPeriod === tab.key}
+              className={`tab-btn ${selectedPeriod === tab.key ? 'active' : ''}`}
+              onClick={() => handleSelectPeriod(tab.key)}
             >
-              {tag}
+              {tab.label}
             </button>
           ))}
         </div>
         <div className="search-box">
           <Search size={14} />
           <input
-            placeholder="全文检索周报关键词..."
+            placeholder="全文检索月报与周报关键词..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -252,23 +291,51 @@ export default function WeeklyPage() {
       </div>
 
       <div>
+        {filtered.length === 0 && (
+          <p style={{ padding: '32px 0', color: 'var(--muted)', fontSize: 14.5 }}>
+            当前筛选条件下暂无匹配的简报。
+          </p>
+        )}
         {filtered.map((issue) => {
           const isOpen = !!expandedIds[issue.id]
+          const isMonthly = getPeriod(issue) === 'monthly'
           return (
-            <article key={issue.id} className="monograph-issue">
+            <article
+              key={issue.id}
+              className={`monograph-issue ${isMonthly ? 'monograph-issue--monthly' : ''}`}
+            >
               <div className="monograph-issue-meta">
                 <span>
-                  <strong style={{ color: 'var(--accent)' }}>{issue.issueNo}</strong> · {issue.dateRange}
+                  <span
+                    className={`period-stamp ${isMonthly ? 'period-stamp--monthly' : 'period-stamp--weekly'}`}
+                  >
+                    {isMonthly ? '月度总结' : '周度简报'}
+                  </span>
+                  <strong style={{ color: isMonthly ? 'var(--accent)' : 'var(--ink)' }}>
+                    {issue.issueNo}
+                  </strong>{' '}
+                  · {issue.dateRange}
                 </span>
                 <span>{issue.tags.join(' / ')}</span>
               </div>
 
               <h2>{issue.title}</h2>
               {!isOpen && issue.summary && (
-                <p style={{ margin: '0 0 14px', color: 'var(--muted)', fontSize: 14.5 }}>{issue.summary}</p>
+                <p style={{ margin: '0 0 14px', color: 'var(--muted)', fontSize: 14.5 }}>
+                  {issue.summary}
+                </p>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: isOpen ? 24 : 0 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                  marginBottom: isOpen ? 24 : 0,
+                }}
+              >
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>
                   {issue.sections.join(' · ')}
                 </div>
