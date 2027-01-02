@@ -34,141 +34,47 @@ const EXTERNAL_PROFILES = [
 export default function HomePage({ onNavigate }) {
   const monthlyIssues = WEEKLY_ISSUES.filter((w) => w.period === 'monthly')
   const weeklyIssues = WEEKLY_ISSUES.filter((w) => w.period !== 'monthly')
-  const latestMonthly = monthlyIssues[0]
-  const latestWeekly = weeklyIssues[0]
-
-  const byId = (id) => FOOTBALL_ARTICLES.find((a) => a.id === id)
-  const ueclFeyenoord = byId('uecl-feyenoord-2021-22')
-  const ueclOverview = byId('uecl-non-top5-overview')
-  const leicester = byId('leicester-england-streak')
-  const denmark = byId('denmark-relegation')
-  const schalke = byId('schalke-wc2026')
-  const fossils = byId('wc2026-fossils')
-
-  const latestTool = TOOLS_CATALOG[0]
-  const latestEssay = ESSAYS_LIST[0]
 
   const featured = [
-    ...(ueclFeyenoord
-      ? [
-          {
-            cat: '足球 · 欧协联系列',
-            date: ueclFeyenoord.date,
-            title: ueclFeyenoord.title,
-            sub: ueclFeyenoord.summary,
-            route: '/football/uecl-feyenoord-2021-22',
-          },
-        ]
-      : []),
-    ...(ueclOverview
-      ? [
-          {
-            cat: '足球 · 欧协联系列',
-            date: ueclOverview.date,
-            title: ueclOverview.title,
-            sub: ueclOverview.summary,
-            route: '/football/uecl-non-top5-overview',
-          },
-        ]
-      : []),
-    ...(latestEssay
-      ? [
-          {
-            cat: '随笔 · 人机对谈',
-            date: latestEssay.date,
-            title: latestEssay.title,
-            sub: latestEssay.summary,
-            route: `/essays/${latestEssay.id}`,
-          },
-        ]
-      : []),
-    ...(latestTool
-      ? [
-          {
-            cat: '工具 · 开源下载',
-            date: latestTool.date,
-            title: latestTool.name,
-            sub: latestTool.summary,
-            route: `/tools/${latestTool.id}`,
-          },
-        ]
-      : []),
-    ...(latestMonthly
-      ? [
-          {
-            cat: `月报 · ${latestMonthly.issueNo}`,
-            date: latestMonthly.date,
-            title: latestMonthly.title,
-            sub: latestMonthly.summary,
-            route: '/weekly',
-            navOptions: { period: 'monthly', issueId: latestMonthly.id },
-          },
-        ]
-      : []),
-    ...(latestWeekly
-      ? [
-          {
-            cat: `周报 · ${latestWeekly.issueNo}`,
-            date: latestWeekly.date,
-            title: latestWeekly.title,
-            sub: latestWeekly.summary,
-            route: '/weekly',
-            navOptions: { period: 'weekly', issueId: latestWeekly.id },
-          },
-        ]
-      : []),
-    ...(leicester
-      ? [
-          {
-            cat: '足球 · 莱斯特城',
-            date: leicester.date,
-            title: leicester.title,
-            sub: leicester.summary,
-            route: '/football/leicester-england-streak',
-          },
-        ]
-      : []),
-    ...(denmark
-      ? [
-          {
-            cat: '足球 · 降级样本',
-            date: denmark.date,
-            title: denmark.title,
-            sub: denmark.summary,
-            route: '/football/denmark-relegation',
-          },
-        ]
-      : []),
-    ...(schalke
-      ? [
-          {
-            cat: '足球 · S04 专题',
-            date: schalke.date,
-            title: schalke.title,
-            sub: schalke.summary,
-            route: '/football/schalke-wc2026',
-          },
-        ]
-      : []),
-    ...(fossils
-      ? [
-          {
-            cat: '足球 · 48队盘点',
-            date: fossils.date,
-            title: fossils.title,
-            sub: fossils.summary,
-            route: '/football/wc2026-fossils',
-          },
-        ]
-      : []),
-    {
-      cat: '围棋 · 死活常型',
-      date: WEIQI_ARTICLES[0].date,
-      title: WEIQI_ARTICLES[0].title,
-      sub: WEIQI_ARTICLES[0].excerpt,
+    ...FOOTBALL_ARTICLES.map((a) => ({
+      cat: `足球 · ${a.tag.split('·')[1]?.trim() || a.tag}`,
+      date: a.date,
+      title: a.title,
+      sub: a.summary,
+      route: `/football/${a.id}`,
+    })),
+    ...ESSAYS_LIST.map((e) => ({
+      cat: `随笔 · ${e.tag ? e.tag.split('·')[0].trim() : '长谈'}`,
+      date: e.date,
+      title: e.title,
+      sub: e.summary,
+      route: `/essays/${e.id}`,
+    })),
+    ...TOOLS_CATALOG.map((t) => ({
+      cat: '工具 · 开源下载',
+      date: t.date,
+      title: t.name,
+      sub: t.summary,
+      route: `/tools/${t.id}`,
+    })),
+    ...WEEKLY_ISSUES.map((w) => ({
+      cat: `${w.period === 'monthly' ? '月报' : '周报'} · ${w.issueNo}`,
+      date: w.date,
+      title: w.title,
+      sub: w.summary,
+      route: '/weekly',
+      navOptions: { period: w.period === 'monthly' ? 'monthly' : 'weekly', issueId: w.id },
+    })),
+    ...WEIQI_ARTICLES.map((a) => ({
+      cat: `围棋 · ${a.series}`,
+      date: a.date,
+      title: a.title,
+      sub: a.excerpt,
       route: '/weiqi',
-    },
-  ].sort((a, b) => b.date.localeCompare(a.date))
+    })),
+  ]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5)
 
   return (
     <div className="wrap">
