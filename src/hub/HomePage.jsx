@@ -38,6 +38,7 @@ export default function HomePage({ onNavigate }) {
   const latestWeekly = weeklyIssues[0]
 
   const byId = (id) => FOOTBALL_ARTICLES.find((a) => a.id === id)
+  const ueclFeyenoord = byId('uecl-feyenoord-2021-22')
   const ueclOverview = byId('uecl-non-top5-overview')
   const leicester = byId('leicester-england-streak')
   const denmark = byId('denmark-relegation')
@@ -48,6 +49,17 @@ export default function HomePage({ onNavigate }) {
   const latestEssay = ESSAYS_LIST[0]
 
   const featured = [
+    ...(ueclFeyenoord
+      ? [
+          {
+            cat: '足球 · 欧协联系列',
+            date: ueclFeyenoord.date,
+            title: ueclFeyenoord.title,
+            sub: ueclFeyenoord.summary,
+            route: '/football/uecl-feyenoord-2021-22',
+          },
+        ]
+      : []),
     ...(ueclOverview
       ? [
           {

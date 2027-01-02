@@ -21,6 +21,7 @@ import {
   LOWER_TIER_DATA,
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
+  UECL_FEYENOORD_DATA,
   UECL_OVERVIEW_DATA,
 } from '../src/football/data/football.js'
 import { WEIQI_ARTICLES, WEIQI_COLUMN, WEIQI_GLOSSARY } from '../src/weiqi/data/weiqi.js'
@@ -64,6 +65,28 @@ function renderMdTable(headers, rows) {
 
 function getFootballContent(articleId) {
   switch (articleId) {
+    case 'uecl-feyenoord-2021-22': {
+      const d = UECL_FEYENOORD_DATA
+      const headers = ['球员', '英文名', '位置', '赛季初年龄', '21-22欧协联/总出场', '赛季初→峰值→当前身价', '首次达峰', '当前俱乐部', '成年国家队履历']
+      const rows = d.players.map((p) => [
+        p.name,
+        p.en,
+        p.pos,
+        p.ageStart,
+        `${p.ueclApps}场${p.ueclGoals}球 / ${p.totApps}场${p.totGoals}球`,
+        `€${p.mvStartM}M → €${p.mvPeakM}M → €${p.mvCurrentM}M`,
+        p.firstPeakDate,
+        p.currentClub,
+        p.ntRecord,
+      ])
+      return {
+        lead: d.lead,
+        note: d.contextNote,
+        headers,
+        rows,
+        keywords: ['欧协联', '费耶诺德', '2021-22赛季', '阿内·斯洛特', '海特勒伊达', '柯克曲', '塞内西', '拉蒙·亨德里克斯', '西尼斯特拉', '奥尔斯内斯', '德瑟斯'],
+      }
+    }
     case 'uecl-non-top5-overview': {
       const d = UECL_OVERVIEW_DATA
       const headers = ['球队（联赛）', '赛季', '成绩', '欧协联场次', '潜力球员人数', '潜力球员后续峰值总和', '淘汰赛晋级路线', '五大联赛交锋记录']

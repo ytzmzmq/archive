@@ -11,6 +11,7 @@ import {
   LOWER_TIER_DATA,
   SAUDI_NON_BIG4_DATA,
   SCHALKE_DATA,
+  UECL_FEYENOORD_DATA,
   UECL_OVERVIEW_DATA,
 } from './data/football'
 import { UECL_FULL_SQUADS } from './data/ueclSquads'
@@ -35,6 +36,7 @@ export default function FootballArticle({ articleId, onBack }) {
 
   return (
     <div>
+      {articleId === 'uecl-feyenoord-2021-22' && <UeclFeyenoordView meta={meta} onBack={onBack} />}
       {articleId === 'uecl-non-top5-overview' && <UeclOverviewView meta={meta} onBack={onBack} />}
       {articleId === 'denmark-relegation' && <DenmarkView meta={meta} onBack={onBack} />}
       {articleId === 'germany-wildcards' && <GermanyView meta={meta} onBack={onBack} />}
@@ -2002,7 +2004,7 @@ function UeclOverviewView({ meta, onBack }) {
             {
               id: 'peak-mv',
               label: '潜力球员后续峰值身价总和（€M）',
-              meta: '44名独立球员去重总计€1,159M',
+              meta: '44名独立球员去重总计€1,177M',
               render: () => (
                 <SciHorizontalBarChart
                   data={peakMvBars}
@@ -2084,6 +2086,306 @@ function UeclOverviewView({ meta, onBack }) {
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ============================================================================
+   11. UECL Non-Top-5 Semi-Finalists Series (2): 2021-22 Feyenoord
+   ============================================================================ */
+function UeclFeyenoordView({ meta, onBack }) {
+  const [groupFilter, setGroupFilter] = useState('全部')
+  const [query, setQuery] = useState('')
+
+  const groups = ['全部', '后防线与门将', '中前场核心', '当季出场不多']
+
+  const feyenoordStages = useMemo(
+    () => UECL_OVERVIEW_DATA.stageRows.filter((r) => r.teamId === 'feyenoord'),
+    []
+  )
+
+  const mvJumpData = useMemo(
+    () =>
+      UECL_FEYENOORD_DATA.players.map((p) => ({
+        label: p.name.replace('*', ''),
+        start: p.mvStartM,
+        gain: Number(Math.max(p.mvPeakM - p.mvStartM, 0).toFixed(1)),
+      })),
+    []
+  )
+
+  const appsBars = useMemo(
+    () =>
+      [...UECL_FEYENOORD_DATA.players]
+        .sort((a, b) => b.totApps - a.totApps)
+        .map((p) => ({
+          label: p.name.replace('*', ''),
+          value: p.totApps,
+          color: p.totApps <= 12 ? MORANDI.ochreSand : MORANDI.slateBlue,
+        })),
+    []
+  )
+
+  const groupBars = useMemo(() => {
+    const order = ['后防线与门将', '中前场核心', '当季出场不多']
+    const colorMap = {
+      后防线与门将: MORANDI.slateBlue,
+      中前场核心: MORANDI.sageTeal,
+      当季出场不多: MORANDI.ochreSand,
+    }
+    return order.map((g) => {
+      const list = UECL_FEYENOORD_DATA.players.filter((p) => p.group === g)
+      const sum = list.reduce((acc, p) => acc + p.mvPeakM, 0)
+      return {
+        label: `${g}（${list.length}人）`,
+        value: Number(sum.toFixed(1)),
+        color: colorMap[g],
+      }
+    })
+  }, [])
+
+  const filteredPlayers = useMemo(() => {
+    return UECL_FEYENOORD_DATA.players.filter((p) => {
+      if (groupFilter !== '全部' && p.group !== groupFilter) return false
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.en.toLowerCase().includes(q) ||
+          p.pos.toLowerCase().includes(q) ||
+          p.currentClub.toLowerCase().includes(q) ||
+          p.ntRecord.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [groupFilter, query])
+
+  const hero = UECL_FEYENOORD_DATA.seasonHero
+
+  return (
+    <>
+      <ArticleBand meta={meta} lead={UECL_FEYENOORD_DATA.lead} kpis={UECL_FEYENOORD_DATA.kpis} onBack={onBack} />
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="top-rule-note">
+          <h3>赛季背景与数据口径</h3>
+          <p>{UECL_FEYENOORD_DATA.contextNote}</p>
+        </div>
+
+        {/* 1. 19场晋级路：五大关键战役 + 逐轮赛果表 */}
+        <div className="section-bar" style={{ marginTop: 28 }}>
+          <h3>19场晋级路：五大关键战役</h3>
+          <span className="section-bar-meta">12W 5D 2L · 43 GOALS SCORED</span>
+        </div>
+        <div className="open-grid">
+          {UECL_FEYENOORD_DATA.keyMatches.map((m) => (
+            <div key={m.stage} className="open-item">
+              <div className="open-item-head">
+                <span className="open-item-title">{m.opponent}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700 }}>{m.score}</span>
+              </div>
+              <div className="open-item-meta">{m.stage}</div>
+              <p className="open-item-body">{m.detail}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="section-bar" style={{ marginTop: 32 }}>
+          <h3>2021-22欧协联完整8阶段赛果</h3>
+          <span className="section-bar-meta">QUALIFYING ROUND 2 TO TIRANA FINAL</span>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>对手</th>
+                <th>首回合/前三轮</th>
+                <th>次回合/后三轮</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              {feyenoordStages.map((r, i) => (
+                <tr key={`fey-stage-${i}`}>
+                  <td style={{ whiteSpace: 'nowrap' }}><strong>{r.stage}</strong></td>
+                  <td>{r.opponent}</td>
+                  <td style={{ fontSize: 12.5 }}>{r.leg1}</td>
+                  <td style={{ fontSize: 12.5 }}>{r.leg2}</td>
+                  <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.agg}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 2. 自绘莫兰迪 SVG 图表组 */}
+        <div className="section-bar" style={{ marginTop: 40 }}>
+          <h3>13名潜力球员身价跃升与出场结构</h3>
+          <span className="section-bar-meta">MORANDI SVG CHARTS · AS OF 2026-12</span>
+        </div>
+        <SciChartSwitcher
+          tabs={[
+            {
+              id: 'mv-jump',
+              label: '赛季初身价 vs 后续净增值（€M）',
+              meta: '13人峰值总计€282M · 赛季初总计€80.2M',
+              render: () => (
+                <SciStackedBarChart
+                  data={mvJumpData}
+                  series={[
+                    { key: 'start', label: '21-22赛季初身价', color: MORANDI.slateBlue },
+                    { key: 'gain', label: '后续净增值至峰值', color: MORANDI.sageTeal },
+                  ]}
+                  xLabel="市场身价（百万欧元）"
+                  labelWidth={128}
+                  rowHeight={32}
+                  ariaLabel="2021-22费耶诺德13名潜力球员赛季初身价与后续峰值身价对比图"
+                />
+              ),
+            },
+            {
+              id: 'tot-apps',
+              label: '2021-22赛季各项赛事总出场',
+              meta: '赭砂色标示当季出场≤12次的潜力球员',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={appsBars}
+                  xLabel="2021-22赛季各项赛事出场次数（场）"
+                  valueFormatter={(d) => `${d.value}场`}
+                  labelWidth={128}
+                  rightPad={72}
+                  rowHeight={32}
+                  barHeight={16}
+                  ariaLabel="2021-22费耶诺德13名潜力球员当季总出场次数图"
+                />
+              ),
+            },
+            {
+              id: 'group-peak',
+              label: '按阵容板块统计峰值身价总和',
+              meta: '后防线与门将5人 · 中前场核心5人 · 当季出场不多3人',
+              render: () => (
+                <SciHorizontalBarChart
+                  data={groupBars}
+                  xLabel="后续峰值身价总和（百万欧元）"
+                  valueFormatter={(d) => `€${d.value.toFixed(1)}M`}
+                  labelWidth={168}
+                  rightPad={84}
+                  rowHeight={42}
+                  barHeight={20}
+                  ariaLabel="2021-22费耶诺德潜力球员按阵容板块统计峰值身价总和图"
+                />
+              ),
+            },
+          ]}
+        />
+
+        {/* 3. 13名潜力球员完整三线表 */}
+        <div className="section-bar" style={{ marginTop: 12 }}>
+          <h3>13名潜力球员完整明细（当前显示{filteredPlayers.length}人）</h3>
+          <span className="section-bar-meta">SORTED BY PEAK MV · AS OF 2026-12</span>
+        </div>
+        <div className="toolbar">
+          <div className="tab-group">
+            {groups.map((g) => (
+              <button
+                key={`fey-grp-${g}`}
+                className={`tab-btn ${groupFilter === g ? 'active' : ''}`}
+                onClick={() => setGroupFilter(g)}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          <div className="search-box">
+            <Search size={14} />
+            <input
+              placeholder="检索球员 / 位置 / 俱乐部 / 国家队..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table className="editorial-table">
+            <thead>
+              <tr>
+                <th>球员</th>
+                <th>位置</th>
+                <th className="num">赛季初年龄</th>
+                <th className="num">21-22欧协联 / 总出场</th>
+                <th className="num">赛季初→峰值→当前</th>
+                <th className="num">首次达峰</th>
+                <th>当前俱乐部</th>
+                <th>成年国家队履历</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredPlayers.map((p) => (
+                <tr key={`fey-p-${p.en}`}>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <strong>{p.name}</strong>
+                    <span style={{ color: 'var(--muted)', fontSize: 12, marginLeft: 8 }}>{p.en}</span>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{p.pos}</td>
+                  <td className="num">{p.ageStart}</td>
+                  <td className="num" style={{ fontSize: 12.5 }}>
+                    {p.ueclApps}场{p.ueclGoals}球 / {p.totApps}场{p.totGoals}球
+                  </td>
+                  <td className="num" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                    €{p.mvStartM}M → <strong>€{p.mvPeakM}M</strong> → €{p.mvCurrentM}M
+                  </td>
+                  <td className="num" style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+                    {p.firstPeakDate}
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{p.currentClub}</td>
+                  <td style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>{p.ntRecord}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 4. 逐人后续发展档案 */}
+        {['后防线与门将', '中前场核心', '当季出场不多'].map((grpName) => {
+          const list = UECL_FEYENOORD_DATA.players.filter((p) => p.group === grpName)
+          return (
+            <div key={`dossier-grp-${grpName}`}>
+              <div className="section-bar" style={{ marginTop: 36 }}>
+                <h3>{grpName}（{list.length}人）</h3>
+                <span className="section-bar-meta">PLAYER DOSSIERS</span>
+              </div>
+              <div className="open-grid">
+                {list.map((p) => (
+                  <div key={`bio-${p.en}`} className="open-item">
+                    <div className="open-item-head">
+                      <span className="open-item-title">{p.name}</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700 }}>
+                        €{p.mvStartM}M → €{p.mvPeakM}M
+                      </span>
+                    </div>
+                    <div className="open-item-meta">
+                      {p.pos} · {p.currentClub} · {p.ntRecord}
+                    </div>
+                    <p className="open-item-body">{p.bio}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+
+        {/* 5. 未列入名单的赛季英雄 */}
+        <div className="section-bar" style={{ marginTop: 36 }}>
+          <h3>未列入名单的赛季英雄：{hero.name}</h3>
+          <span className="section-bar-meta">SEASON HERO · TOP SCORER</span>
+        </div>
+        <div className="top-rule-note" style={{ marginTop: 0 }}>
+          <h3>{hero.name}（{hero.en}）· {hero.stats}</h3>
+          <p>{hero.narrative}</p>
         </div>
       </div>
     </>

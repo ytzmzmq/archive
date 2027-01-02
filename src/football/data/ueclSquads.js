@@ -297,7 +297,7 @@ export const UECL_FULL_SQUADS = {
     },
     {
       "no": "10",
-      "name": "科克屈",
+      "name": "柯克曲",
       "en": "Orkun Kökçü",
       "hasCn": true,
       "pos": "中前卫",
